@@ -29,16 +29,6 @@ function toSlug(model, fallbackId) {
   );
 }
 
-function toIsoDate(dateStr) {
-  try {
-    const d = dateStr ? new Date(dateStr) : new Date();
-    if (!isNaN(d.getTime())) {
-      return d.toISOString().split('T')[0];
-    }
-  } catch {}
-  return new Date().toISOString().split('T')[0];
-}
-
 async function fetchTable(table) {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
@@ -56,135 +46,51 @@ async function fetchTable(table) {
 }
 
 async function generateSitemap() {
-  const today = toIsoDate();
-  const [products, categories, brands] = await Promise.all([
-    fetchTable('products'),
-    fetchTable('categories'),
-    fetchTable('brands')
-  ]);
-
+  const products = await fetchTable('products');
   const activeProducts = products.filter((p) => p.is_active !== false);
-  const activeCategories = categories.filter((c) => c.is_active !== false);
-  const activeBrands = brands.filter((b) => b.is_active !== false);
 
-  const urls = [];
+  const urls = [
+    { loc: `${SITE_URL}/`, changefreq: 'daily', priority: '1.0' },
+    { loc: `${SITE_URL}/catalog`, changefreq: 'daily', priority: '1.0' },
+    { loc: `${SITE_URL}/pc-builder`, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${SITE_URL}/brands`, changefreq: 'weekly', priority: '0.8' }
+  ];
 
-  // 1. Main Static Routes
-  urls.push({
-    loc: `${SITE_URL}/`,
-    lastmod: today,
-    changefreq: 'daily',
-    priority: '1.0'
-  });
-
-  urls.push({
-    loc: `${SITE_URL}/catalog`,
-    lastmod: today,
-    changefreq: 'daily',
-    priority: '1.0'
-  });
-
-  urls.push({
-    loc: `${SITE_URL}/pc-builder`,
-    lastmod: today,
-    changefreq: 'weekly',
-    priority: '0.9'
-  });
-
-  urls.push({
-    loc: `${SITE_URL}/brands`,
-    lastmod: today,
-    changefreq: 'weekly',
-    priority: '0.85'
-  });
-
-  urls.push({
-    loc: `${SITE_URL}/llms.txt`,
-    lastmod: today,
-    changefreq: 'monthly',
-    priority: '0.6'
-  });
-
-  // 2. Dynamic Product Pages (/catalog/:slug)
   const seenSlugs = new Set();
   for (const prod of activeProducts) {
     const slug = toSlug(prod.model, prod.id);
     if (!slug || seenSlugs.has(slug)) continue;
     seenSlugs.add(slug);
 
-    const images = Array.isArray(prod.images)
-      ? prod.images.filter((img) => typeof img === 'string' && /^https?:\/\//i.test(img))
-      : [];
-
     urls.push({
       loc: `${SITE_URL}/catalog/${encodeURIComponent(slug)}`,
-      lastmod: toIsoDate(prod.created_at),
-      changefreq: 'daily',
-      priority: '0.85',
-      imageUrl: images[0] || null,
-      imageTitle: prod.model ? `${prod.model} | DASFUSION Store Ecuador` : null
-    });
-  }
-
-  // 3. Category Filter Pages (/catalog?category=...)
-  for (const cat of activeCategories) {
-    if (!cat.name) continue;
-    urls.push({
-      loc: `${SITE_URL}/catalog?category=${encodeURIComponent(cat.name)}`,
-      lastmod: today,
       changefreq: 'weekly',
-      priority: '0.75'
-    });
-  }
-
-  // 4. Brand Filter Pages (/catalog?brand=...)
-  for (const brand of activeBrands) {
-    if (!brand.name) continue;
-    urls.push({
-      loc: `${SITE_URL}/catalog?brand=${encodeURIComponent(brand.name)}`,
-      lastmod: today,
-      changefreq: 'weekly',
-      priority: '0.70'
+      priority: '0.8'
     });
   }
 
   const xmlEntries = urls
-    .map((u) => {
-      let imageBlock = '';
-      if (u.imageUrl) {
-        imageBlock = `
-    <image:image>
-      <image:loc>${escapeXml(u.imageUrl)}</image:loc>${
-        u.imageTitle
-          ? `
-      <image:title>${escapeXml(u.imageTitle)}</image:title>`
-          : ''
-      }
-    </image:image>`;
-      }
-
-      return `  <url>
+    .map(
+      (u) => `  <url>
     <loc>${escapeXml(u.loc)}</loc>
-    <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>${imageBlock}
-  </url>`;
-    })
+    <priority>${u.priority}</priority>
+  </url>`
+    )
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${xmlEntries}
 </urlset>
 `;
 
-  const outputPath = path.resolve(__dirname, '../public/sitemap.xml');
-  fs.writeFileSync(outputPath, xml, 'utf8');
+  const sitemapPath = path.resolve(__dirname, '../public/sitemap.xml');
+  const sitemapMainPath = path.resolve(__dirname, '../public/sitemap-main.xml');
+  fs.writeFileSync(sitemapPath, xml, 'utf8');
+  fs.writeFileSync(sitemapMainPath, xml, 'utf8');
   console.log(
-    `[Sitemap] Generado exitosamente en public/sitemap.xml con ${urls.length} URLs (${activeProducts.length} productos, ${activeCategories.length} categorías, ${activeBrands.length} marcas).`
+    `[Sitemap] Generado exitosamente en public/sitemap.xml y public/sitemap-main.xml con ${urls.length} URLs canónicas.`
   );
 }
 

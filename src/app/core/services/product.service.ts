@@ -402,12 +402,17 @@ export class ProductService {
   }
 
   /**
-   * Instantly removes deleted products from the storefront signal
+   * Instantly removes deleted products from the storefront signal and new-products strip
    */
   removeProducts(productIds: string[]): void {
     if (!productIds || productIds.length === 0) return;
     const idSet = new Set(productIds);
     this.productsSignal.update((list) => list.filter((p) => !idSet.has(p.id)));
+    const remainingNewIds = this.newPromoProductIds().filter((id) => !idSet.has(id));
+    if (remainingNewIds.length !== this.newPromoProductIds().length) {
+      this.newPromoProductIds.set(remainingNewIds);
+      this.saveNewPromoIdsToStorage(remainingNewIds, true);
+    }
   }
 
   /**

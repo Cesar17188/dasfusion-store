@@ -225,6 +225,24 @@ export interface ParsedImportItem {
             </div>
           </div>
 
+          <!-- Delete Success Feedback Toast -->
+          @if (deleteFeedbackMessage()) {
+            <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3 animate-in fade-in">
+              <div class="flex items-center gap-2">
+                <span>✅</span>
+                <span>{{ deleteFeedbackMessage() }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="deleteFeedbackMessage.set('')"
+                class="text-emerald-300/80 hover:text-white transition cursor-pointer"
+                aria-label="Cerrar notificación"
+              >
+                ✕
+              </button>
+            </div>
+          }
+
           <!-- Multi-select Bulk Actions Banner -->
           @if (selectedProductIds().size > 0) {
             <div class="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex flex-wrap items-center justify-between gap-3 animate-in fade-in">
@@ -2568,6 +2586,139 @@ export interface ParsedImportItem {
         </div>
       </div>
     }
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 6: DIÁLOGO DE CONFIRMACIÓN PARA ELIMINAR PRODUCTO O LISTA           -->
+    <!-- ========================================================================= -->
+    @if (isDeleteConfirmOpen()) {
+      <div
+        class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+        (click)="!isDeletingMultiple() && closeDeleteConfirmDialog()"
+      >
+        <div
+          class="w-full max-w-lg rounded-2xl bg-surface-container border border-rose-500/40 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+          (click)="$event.stopPropagation()"
+        >
+          <!-- Dialog Header -->
+          <div class="p-5 border-b border-outline-variant/40 bg-rose-950/30 flex items-start gap-3.5">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-extrabold text-on-surface">
+                @if (pendingDeleteProducts().length === 1) {
+                  ¿Estás seguro de eliminar este producto?
+                } @else {
+                  ¿Estás seguro de eliminar estos {{ pendingDeleteProducts().length }} productos?
+                }
+              </h3>
+              <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                @if (pendingDeleteProducts().length === 1) {
+                  Se eliminará el producto seleccionado junto con todas sus variantes de forma permanente de la base de datos. Esta acción no se puede deshacer.
+                } @else {
+                  Se eliminará la lista de {{ pendingDeleteProducts().length }} productos seleccionados y todas sus variantes de forma permanente de la base de datos. Esta acción no se puede deshacer.
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              [disabled]="isDeletingMultiple()"
+              (click)="closeDeleteConfirmDialog()"
+              class="text-outline hover:text-white p-1 transition cursor-pointer disabled:opacity-40"
+              aria-label="Cerrar diálogo"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Dialog Body: Product / List Preview -->
+          <div class="p-5 space-y-4">
+            <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden">
+              <div class="px-3.5 py-2 bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between text-[11px] font-bold text-outline uppercase">
+                <span>
+                  {{ pendingDeleteProducts().length === 1 ? 'Producto a eliminar' : 'Lista de productos a eliminar' }}
+                </span>
+                <span class="font-mono text-rose-300">
+                  {{ pendingDeleteProducts().length }} {{ pendingDeleteProducts().length === 1 ? 'ítem' : 'ítems' }}
+                </span>
+              </div>
+
+              <div class="max-h-56 overflow-y-auto divide-y divide-outline-variant/25">
+                @for (prod of pendingDeleteProducts(); track prod.id) {
+                  <div class="flex items-center gap-3 p-3">
+                    <div class="h-10 w-10 rounded-lg bg-surface-container border border-outline-variant/40 overflow-hidden shrink-0 flex items-center justify-center">
+                      @if (prod.images && prod.images.length > 0) {
+                        <img [src]="prod.images[0]" [alt]="prod.model" class="h-full w-full object-cover" />
+                      } @else {
+                        <span class="text-xs">📦</span>
+                      }
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-bold text-on-surface truncate">{{ prod.model }}</div>
+                      <div class="text-[11px] text-outline flex items-center gap-2 flex-wrap">
+                        <span>{{ prod.brand?.name || 'Marca' }} • {{ prod.category?.name || 'Categoría' }}</span>
+                        <span class="font-mono text-primary">
+                          {{ prod.variants.length || 0 }} {{ (prod.variants.length || 0) === 1 ? 'variante' : 'variantes' }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (hasOrderReferencesInPendingDelete()) {
+              <div class="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-[11px] leading-relaxed flex items-start gap-2">
+                <span class="shrink-0">⚠️</span>
+                <span>
+                  Uno o más de estos productos están vinculados a pedidos anteriores. Al confirmar, se limpiarán sus referencias de variante para eliminarlos definitivamente de la base de datos.
+                </span>
+              </div>
+            }
+
+            @if (deleteErrorMessage()) {
+              <div class="p-3.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-200 text-xs space-y-1">
+                <div class="font-bold flex items-center gap-1.5">
+                  <span>❌</span>
+                  <span>No se pudo completar la eliminación en la base de datos</span>
+                </div>
+                <p class="text-[11px] text-rose-200/90 leading-relaxed">{{ deleteErrorMessage() }}</p>
+              </div>
+            }
+          </div>
+
+          <!-- Dialog Footer -->
+          <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/60 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              [disabled]="isDeletingMultiple()"
+              (click)="closeDeleteConfirmDialog()"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-white border border-outline-variant/50 transition cursor-pointer disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              [disabled]="isDeletingMultiple() || pendingDeleteProducts().length === 0"
+              (click)="confirmDeleteProducts()"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white transition cursor-pointer flex items-center gap-2 shadow-lg shadow-rose-950/50"
+            >
+              @if (isDeletingMultiple()) {
+                <svg class="animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>Eliminando de la BD...</span>
+              } @else {
+                <span>🗑️ Sí, Eliminar {{ pendingDeleteProducts().length === 1 ? 'Producto' : '(' + pendingDeleteProducts().length + ') Productos' }}</span>
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   `
 })
 export class InventoryManagementComponent {
@@ -2815,9 +2966,31 @@ export class InventoryManagementComponent {
     return list.slice(start, start + this.pageSize);
   });
 
-  // Multiple Selection State
+  // Multiple Selection & Delete Confirmation Dialog State
   selectedProductIds = signal<Set<string>>(new Set());
   isDeletingMultiple = signal<boolean>(false);
+  isDeleteConfirmOpen = signal<boolean>(false);
+  pendingDeleteProductIds = signal<string[]>([]);
+  deleteErrorMessage = signal<string>('');
+  deleteFeedbackMessage = signal<string>('');
+
+  readonly pendingDeleteProducts = computed<AdminProductWithVariants[]>(() => {
+    const idSet = new Set(this.pendingDeleteProductIds());
+    return this.adminService.products().filter((p) => idSet.has(p.id));
+  });
+
+  readonly hasOrderReferencesInPendingDelete = computed<boolean>(() => {
+    const variantIds = new Set<string>();
+    for (const p of this.pendingDeleteProducts()) {
+      for (const v of p.variants || []) {
+        variantIds.add(v.id);
+      }
+    }
+    if (variantIds.size === 0) return false;
+    return this.adminService.salesOrders().some((order) =>
+      (order.items || []).some((it) => variantIds.has(it.variant_id))
+    );
+  });
 
   readonly visibleProductIds = computed(() => {
     const ids = new Set<string>();
@@ -2882,26 +3055,64 @@ export class InventoryManagementComponent {
     this.selectedProductIds.set(new Set());
   }
 
-  async deleteSelectedProducts(): Promise<void> {
+  openDeleteConfirmDialog(productIds: string[]): void {
+    const uniqueIds = Array.from(new Set((productIds || []).filter(Boolean)));
+    if (uniqueIds.length === 0) return;
+    this.deleteErrorMessage.set('');
+    this.pendingDeleteProductIds.set(uniqueIds);
+    this.isDeleteConfirmOpen.set(true);
+  }
+
+  closeDeleteConfirmDialog(): void {
+    if (this.isDeletingMultiple()) return;
+    this.isDeleteConfirmOpen.set(false);
+    this.pendingDeleteProductIds.set([]);
+    this.deleteErrorMessage.set('');
+  }
+
+  deleteSelectedProducts(): void {
     const ids = Array.from(this.selectedProductIds());
     if (ids.length === 0) return;
+    this.openDeleteConfirmDialog(ids);
+  }
 
-    const count = ids.length;
-    const confirmMsg =
-      count === 1
-        ? '¿Estás seguro de eliminar el producto seleccionado y todas sus variantes de forma permanente?'
-        : `¿Estás seguro de eliminar los ${count} productos seleccionados y todas sus variantes de forma permanente?`;
-
-    if (!confirm(confirmMsg)) return;
+  async confirmDeleteProducts(): Promise<void> {
+    const ids = this.pendingDeleteProductIds();
+    if (ids.length === 0) return;
 
     this.isDeletingMultiple.set(true);
+    this.deleteErrorMessage.set('');
     try {
-      await this.adminService.deleteProducts(ids);
-      this.productService.removeProducts(ids);
-      this.clearSelection();
-    } catch (err) {
-      console.error('Error al eliminar productos seleccionados:', err);
-      alert('Ocurrió un error al eliminar los productos seleccionados.');
+      const { deletedIds } = await this.adminService.deleteProducts(ids);
+      this.productService.removeProducts(deletedIds);
+
+      const deletedSet = new Set(deletedIds);
+      this.selectedProductIds.update((prev) => {
+        const next = new Set(prev);
+        deletedSet.forEach((id) => next.delete(id));
+        return next;
+      });
+
+      const editing = this.editingProduct();
+      if (editing && deletedSet.has(editing.id)) {
+        this.isEditProductModalOpen.set(false);
+      }
+
+      this.isDeleteConfirmOpen.set(false);
+      this.pendingDeleteProductIds.set([]);
+      this.deleteFeedbackMessage.set(
+        deletedIds.length === 1
+          ? 'Producto eliminado permanentemente de la base de datos.'
+          : `Se eliminaron ${deletedIds.length} productos permanentemente de la base de datos.`
+      );
+      setTimeout(() => {
+        this.deleteFeedbackMessage.set('');
+      }, 5000);
+    } catch (err: any) {
+      console.error('Error al eliminar productos:', err);
+      this.deleteErrorMessage.set(
+        err?.message || 'Ocurrió un error al eliminar los productos de la base de datos.'
+      );
     } finally {
       this.isDeletingMultiple.set(false);
     }
@@ -3677,17 +3888,8 @@ export class InventoryManagementComponent {
     }
   }
 
-  async deleteProduct(productId: string): Promise<void> {
-    if (confirm('¿Estás seguro de eliminar este producto y sus variantes de forma permanente?')) {
-      await this.adminService.deleteProduct(productId);
-      this.productService.removeProducts([productId]);
-      this.selectedProductIds.update((prev) => {
-        const next = new Set(prev);
-        next.delete(productId);
-        return next;
-      });
-      this.isEditProductModalOpen.set(false);
-    }
+  deleteProduct(productId: string): void {
+    this.openDeleteConfirmDialog([productId]);
   }
 
   // --- Ficha Técnica (Specifications) Helper & Management Methods ---

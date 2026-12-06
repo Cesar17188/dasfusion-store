@@ -1,1192 +1,508 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://store.dasfusion.ec/</loc>
-    <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog</loc>
-    <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/pc-builder</loc>
-    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/brands</loc>
-    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/llms.txt</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/spatium-s270-sata-2-5-240gb</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://storage-asset.msi.com/global/picture/image/feature/storage/spatium_s270/msi-spatium-s270-sticker-kv.png</image:loc>
-      <image:title>SPATIUM S270 SATA 2.5” 240GB | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/sa400s37-240g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://media.kingston.com/kingston/key-features/ktc-keyfeatures-ssd-a400-25-1-md.jpg</image:loc>
-      <image:title>SA400S37/240G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/spatium-s270-sata-2-5-480gb</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://storage-asset.msi.com/global/picture/image/feature/storage/spatium_s270/msi-spatium-s270-sticker-kv.png</image:loc>
-      <image:title>SPATIUM S270 SATA 2.5” 480GB | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds500g5g0a</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.sandisk.com/content/dam/sandisk/en-us/assets/products/internal-storage/wd-green-sata-internal-ssd/gallery/wd-green-sata-ssd-cased-500gb-front.png.wdthumb.1280.1280.webp</image:loc>
-      <image:title>WDS500G5G0A | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/sa400s37-480g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://media.kingston.com/kingston/key-features/ktc-keyfeatures-ssd-a400-25-1-md.jpg</image:loc>
-      <image:title>SA400S37/480G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/skc600-256g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SKC600/256G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds500g2g0c</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/wd-green-sn350-nvme-ssd/gallery/2022/wd-green-sn350-nvme-ssd-500gb-hero.png.wdthumb.1280.1280.webp</image:loc>
-      <image:title>WDS500G2G0C | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/snv3s-500g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://media.kingston.com/kingston/key-features/ktc-keyfeatures-ssd-snv3s-kf1-md.jpg</image:loc>
-      <image:title>SNV3S/500G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/snv3sm3-500g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SNV3SM3/500G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/snv3s-1000g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://media.kingston.com/kingston/product/SNV3S_1000GB-tn.png</image:loc>
-      <image:title>SNV3S/1000G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/sa400s37-960g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SA400S37/960G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/skc600-512g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SKC600/512G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/snv3sm3-1t0</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SNV3SM3/1T0 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds100t4g0e</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>WDS100T4G0E | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds100t5b0e</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>WDS100T5B0E | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds100t5g0a</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>WDS100T5G0A | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds200t3b0a</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>WDS200T3B0A | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds200t3g0c</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>WDS200T3G0C | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/skc600-1024g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SKC600/1024G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds200t4g0e</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>WDS200T4G0E | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/sdssda-2t00-g28</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SDSSDA-2T00-G28 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/345-bbyz</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>345-BBYZ | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/345-bfwq</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>345-BFWQ | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/a520m-k-v2</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://static.gigabyte.com/StaticFile/Image/Global/1747d2dad69741f223a6126fe00c3a91/ProductRemoveBg/33744/webp/900</image:loc>
-      <image:title>A520M K V2 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142357712</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://storage-asset.msi.com/global/picture/product/product_1653874089f558c1be9da2ebf31bfe259c09522b11.webp</image:loc>
-      <image:title>824142357712 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/h610m-k-ddr4</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/2245/innergigabyteimages/specsmall.jpg</image:loc>
-      <image:title>H610M K DDR4 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/h610m-k-gen5</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://static.gigabyte.com/StaticFile/Image/Global/912830d0bbe6985b1475e8be14edf37a/ProductRemoveBg/47598/webp/900</image:loc>
-      <image:title>H610M K GEN5 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b550m-k-g10</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://static.gigabyte.com/StaticFile/Image/Global/8c7131f516867b7a545e3e62f9fbbd84/ProductRemoveBg/33786/webp/900</image:loc>
-      <image:title>B550M K G10 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b650m-d3hp</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>B650M D3HP | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/pro-q670m-c-csm</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>PRO Q670M-C-CSM | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/z890-ud-wifi6e-g10</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/3786/innergigabyte/images/product/summary.png</image:loc>
-      <image:title>Z890 UD WIFI6E G10 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i3-14100</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i3 14100 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i5-14400f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i5 14400F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i7-14700f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i7 14700F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i9-14900kf</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core I9 14900kf | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/xt-gmr3</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://xtech-frontend.s3.amazonaws.com/media/img/XT-GMR3-TOPBANNER.jpg</image:loc>
-      <image:title>XT-GMR3 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gb-c301g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/2312/innergigabyteimages/kfimg.png</image:loc>
-      <image:title>GB-C301G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gb-ac700g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/1713/innergigabyteimages/kv-img-rwd.jpg</image:loc>
-      <image:title>GB-AC700G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/vcg50508dfxpb1</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>VCG50508DFXPB1 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gp-p650g-pg5-gus1</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GP-P650G PG5 GUS1 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/spectrix-lancer-rgb-ddr5-udimm-5600-16gb-white</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SPECTRIX LANCER RGB - DDR5 UDIMM 5600 16GB WHITE | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b550m-k</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://static.gigabyte.com/StaticFile/Image/Global/c5df94cf203af41a05c6a354bb7249a6/ProductRemoveBg/33787/webp/900</image:loc>
-      <image:title>B550M K | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b760m-g-p-wifi-ddr4</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>B760M G P WIFI DDR4 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/z890m-a-elite-wifi7-g10</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/3790/innergigabyte/images/product/summary.png</image:loc>
-      <image:title>Z890M A ELITE WIFI7 G10 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i5-12400f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i5-12400F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-ultra-5-225</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core Ultra 5 225 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i7-14700</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i7 14700 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i9-14900k</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i9-14900K | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/xt-gmr4</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://xtech-frontend.s3.amazonaws.com/media/img/XT-GMR4-TOPBANNER.jpg</image:loc>
-      <image:title>XT-GMR4 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142396322</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://storage-asset.msi.com/global/picture/image/feature/PC-Case/MAG-PANO-110R-PZ-WHITE/msi-pcc-story.webp</image:loc>
-      <image:title>824142396322 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142327654</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>824142327654 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gv-n5050wf2ocv2-8gd</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GV-N5050WF2OCV2-8GD | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gp-ud1000gm-pg5-v2</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GP-UD1000GM PG5 V2 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/spectrix-lancer-rgb-ddr5-udimm-5600-16gb-black</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SPECTRIX LANCER RGB - DDR5 UDIMM 5600 16GB BLACK | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b860m-gaming-x-wifi6e</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/3814/innergigabyte/images/product/hero.png</image:loc>
-      <image:title>B860M GAMING X WIFI6E | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b760m-d3hp-ddr4</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>B760M D3HP DDR4 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/9mb76ms55-00-g10</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>9MB76MS55-00-G10 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b860m-eagle-p-wifi6e</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/3816/innergigabyte/images/product/hero.png</image:loc>
-      <image:title>B860M EAGLE P WIFI6E | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i5-10400f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i5-10400F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i5-i5-14400f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i5 I5-14400F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i5-14400</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i5 14400 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i7-14700k</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i7-14700K | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i9-14900f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i9 14900F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142409060</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://storage-asset.msi.com/global/picture/image/feature/PC-Case/MAG-PANO-110R-PZ-WHITE/msi-pcc-story.webp</image:loc>
-      <image:title>824142409060 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142000000</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://intcomexpim.blob.core.windows.net/assets/images/MSI_824142000000.jpg</image:loc>
-      <image:title>824142000000 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142348710</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>824142348710 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/dual-rtx3060-o12g-v2</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>DUAL-RTX3060-O12G-V2 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142333808</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>824142333808 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/spectrix-armax-rgb-ddr5-udimm-5600-16gb-black</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>SPECTRIX ARMAX RGB - DDR5 UDIMM 5600 16GB BLACK | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/a620m-ds3h-g10</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>A620M DS3H G10 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/b840m-ds3h</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>B840M DS3H | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/z790-d-ddr4</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Z790 D DDR4 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i3-12100</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i3-12100 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/amd-ryzen-5-8600g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>AMD RYZEN 5 8600G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i9-12900</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i9-12900 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i9-14900</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i9 14900 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/cs000msi28</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://electroimport.com.pa/wp-content/uploads/2024/04/image_1024.jpg</image:loc>
-      <image:title>CS000MSI28 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/ca-h510e-b1</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://toners.ec/wp-content/uploads/2024/11/CASE-NZXT-H510-ELITE-ATX-MID-TOWER-TEMPERED-GLASS-2-RGB-FAN-140MM-1-FAN-140MM-1-FAN-120MM-INCLUDED-BLACK-CA-H510E-B1_Cases_8629_1.png</image:loc>
-      <image:title>CA-H510E-B1 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gv-n3050wf2ocv2-6gd</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GV-N3050WF2OCV2-6GD | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gv-n506teagle-oc-8gd-g10</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GV-N506TEAGLE OC-8GD G10 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gp-ae1000pm-pg5-gus1</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GP-AE1000PM PG5 GUS1 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-ultra-5-250k-plus</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://intelcorp.scene7.com/is/image/intelcorp/core-ultra-5-badge-highrez:1080-1080?ts=1788860510504&amp;fmt=png8-alpha&amp;dpr=on,1.25</image:loc>
-      <image:title>Intel Core Ultra 5 250K Plus | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/prime-b760m-a</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>PRIME B760M-A | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/prime-b840m-a</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>PRIME B840M-A | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/9mb85me7p-00-g11</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>9MB85ME7P-00-G11 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/amd-am5-ryzen-5-8500g-3-4ghz-6c-12hilos</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>AMD AM5 RYZEN-5 8500G 3.4GHZ 6C 12HILOS | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-ultra-5-225f</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core Ultra 5 225F | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-i7-12700</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core i7-12700 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/amd-ryzen-7-9800x3d</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>AMD Ryzen 7 9800X3D | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/intel-core-ultra-9-285</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>Intel Core Ultra 9 285 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/824142332313</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://storage-asset.msi.com/global/picture/product/product_1693979750aa54e20f6f3222a51b6987c1aae7f2ed.webp</image:loc>
-      <image:title>824142332313 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gb-ac500g-st</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.gigabyte.com/FileUpload/Global/KeyFeature/2156/innergigabyteimages/kfimg.png</image:loc>
-      <image:title>GB-AC500G ST | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/dual-rtx3050-o6g</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>DUAL-RTX3050-O6G | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/gv-r69xtaorusx-wb-16gd</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>GV-R69XTAORUSX-WB-16GD | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/mpg-a1000gs-pcie5</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&amp;fit=crop&amp;w=600&amp;q=80</image:loc>
-      <image:title>MPG A1000GS PCIE5 | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/wds500g4g0e</loc>
-    <lastmod>2026-10-11</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://www.sandisk.com/content/dam/sandisk/en-us/assets/products/internal-storage/wd-green-sn3000-nvme-ssd/gallery/wd-green-sn3000-nvme-ssd-left.png.wdthumb.319.319.webp</image:loc>
-      <image:title>WDS500G4G0E | DASFUSION Store Ecuador</image:title>
-    </image:image>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://store.dasfusion.ec/catalog/koe-750</loc>
-    <lastmod>2026-10-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://klip-xtreme-frontend.s3.amazonaws.com/media/img/KOE-750BK_Banner_03_DK.jpg</image:loc>
-      <image:title>KOE-750 | DASFUSION Store Ecuador</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Smartphone</loc>
-    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Disco%20Duro</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=SSD%20Interno%20SATA%202.5</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=SSD%20Interno%20SATA%20NVME</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=SSD%20Externo%20SATA%202.5</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Monitores</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Discos%20de%20Estado%20S%C3%B3lido%20Internos</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Tarjetas%20Madre%20(Placas%20Madre)</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Procesadores</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Cajas%20%2F%20Gabinetes</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Tarjetas%20de%20Video</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Fuentes%20de%20Poder</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Memoria%20RAM</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?category=Auriculares</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Kingston</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=LG</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Dell</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=MSI</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=SanDisk</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Gigabyte</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=ASUS</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Hurricane</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Intel</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=AMD</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Xtech</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=NZXT</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=PNY</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=ADATA</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Klip%20Xtreme</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Apple</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://store.dasfusion.ec/catalog?brand=Aorus</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.8</priority>
   </url>
 </urlset>

@@ -1039,10 +1039,48 @@ export class AdminService {
     );
   }
 
-  async deleteVariant(variantId: string): Promise<void> {
+  /**
+   * Desvincula o elimina dependencias de clave foránea de un conjunto de variantes
+   * (bundles, órdenes de compra y detalles de ventas) antes de borrarlas en Supabase.
+   */
+  private async cleanupVariantDependencies(variantIds: string[]): Promise<void> {
+    if (!variantIds || variantIds.length === 0) return;
+
+    // 1. Limpiar vínculos en product_bundle_items (tanto padre como hijo)
     try {
-      await (this.supabase.from('product_variants') as any).delete().eq('id', variantId);
+      await (this.supabase.from('product_bundle_items') as any).delete().in('parent_variant_id', variantIds);
+      await (this.supabase.from('product_bundle_items') as any).delete().in('child_variant_id', variantIds);
     } catch {}
+
+    // 2. Limpiar referencias en purchase_order_items (intentar desvincular con NULL primero; si es NOT NULL, eliminar fila)
+    try {
+      const { error: poNullErr } = await (this.supabase.from('purchase_order_items') as any)
+        .update({ variant_id: null })
+        .in('variant_id', variantIds);
+      if (poNullErr) {
+        await (this.supabase.from('purchase_order_items') as any).delete().in('variant_id', variantIds);
+      }
+    } catch {}
+
+    // 3. Limpiar referencias en sales_order_items (intentar desvincular con NULL primero; si es NOT NULL, eliminar fila)
+    try {
+      const { error: soNullErr } = await (this.supabase.from('sales_order_items') as any)
+        .update({ variant_id: null })
+        .in('variant_id', variantIds);
+      if (soNullErr) {
+        await (this.supabase.from('sales_order_items') as any).delete().in('variant_id', variantIds);
+      }
+    } catch {}
+  }
+
+  async deleteVariant(variantId: string): Promise<void> {
+    await this.cleanupVariantDependencies([variantId]);
+
+    const { error } = await (this.supabase.from('product_variants') as any).delete().eq('id', variantId);
+    if (error) {
+      console.error('Error al eliminar variante en base de datos:', error);
+      throw new Error(error.message || 'No se pudo eliminar la variante en la base de datos.');
+    }
 
     this.products.update((prods) =>
       prods.map((p) => ({
@@ -1079,27 +1117,109 @@ export class AdminService {
     await this.updateProduct(productId, { is_active: newStatus });
   }
 
-  async deleteProducts(productIds: string[]): Promise<void> {
-    if (!productIds || productIds.length === 0) return;
-    try {
-      const { error: vErr } = await (this.supabase.from('product_variants') as any).delete().in('product_id', productIds);
-      if (vErr) {
-        console.error('Error al eliminar variantes en base de datos:', vErr);
-      }
-      const { error: pErr } = await (this.supabase.from('products') as any).delete().in('id', productIds);
-      if (pErr) {
-        console.error('Error al eliminar productos en base de datos:', pErr);
-      }
-    } catch (err) {
-      console.error('Error al eliminar productos en lote:', err);
+  async deleteProducts(productIds: string[]): Promise<{ deletedIds: string[]; failedIds: string[] }> {
+    const uniqueIds = Array.from(new Set((productIds || []).filter(Boolean)));
+    if (uniqueIds.length === 0) {
+      return { deletedIds: [], failedIds: [] };
     }
 
-    const idSet = new Set(productIds);
-    this.products.update((prev) => prev.filter((p) => !idSet.has(p.id)));
+    // 1. Recolectar todos los IDs de variantes asociados (desde BD + memoria)
+    const variantIdSet = new Set<string>();
+    for (const p of this.products()) {
+      if (uniqueIds.includes(p.id)) {
+        for (const v of p.variants || []) {
+          if (v.id) variantIdSet.add(v.id);
+        }
+      }
+    }
+
+    try {
+      const { data: dbVariants } = await (this.supabase.from('product_variants') as any)
+        .select('id')
+        .in('product_id', uniqueIds);
+      if (Array.isArray(dbVariants)) {
+        for (const row of dbVariants) {
+          if (row?.id) variantIdSet.add(row.id);
+        }
+      }
+    } catch {}
+
+    const variantIds = Array.from(variantIdSet);
+    let lastDbError: string | null = null;
+
+    // 2. Limpiar claves foráneas que bloquean la eliminación de product_variants
+    if (variantIds.length > 0) {
+      await this.cleanupVariantDependencies(variantIds);
+    }
+
+    // 3. Eliminar variantes asociadas en Supabase
+    const { error: vErr } = await (this.supabase.from('product_variants') as any)
+      .delete()
+      .in('product_id', uniqueIds);
+    if (vErr) {
+      console.error('Error al eliminar variantes en base de datos:', vErr);
+      lastDbError = vErr.message || 'Error al eliminar variantes del producto';
+    }
+
+    if (variantIds.length > 0) {
+      const { error: vByIdErr } = await (this.supabase.from('product_variants') as any)
+        .delete()
+        .in('id', variantIds);
+      if (vByIdErr && !lastDbError) {
+        lastDbError = vByIdErr.message;
+      }
+    }
+
+    // 4. Eliminar los productos de la tabla `products` en Supabase
+    const { error: pErr } = await (this.supabase.from('products') as any)
+      .delete()
+      .in('id', uniqueIds);
+    if (pErr) {
+      console.error('Error al eliminar productos en base de datos:', pErr);
+      lastDbError = pErr.message || lastDbError || 'Error al eliminar productos de la base de datos';
+    }
+
+    // 5. Verificar realmente en Supabase qué productos siguen existiendo (detecta bloqueos silenciosos de RLS o FK)
+    let remainingIds: string[] = [];
+    try {
+      const { data: stillExisting, error: checkErr } = await (this.supabase.publicFrom('products') as any)
+        .select('id')
+        .in('id', uniqueIds);
+      if (!checkErr && Array.isArray(stillExisting)) {
+        remainingIds = stillExisting.map((r: any) => r.id);
+      } else if (lastDbError) {
+        remainingIds = [...uniqueIds];
+      }
+    } catch {
+      if (lastDbError) {
+        remainingIds = [...uniqueIds];
+      }
+    }
+
+    const remainingSet = new Set(remainingIds);
+    const deletedIds = uniqueIds.filter((id) => !remainingSet.has(id));
+
+    // 6. Actualizar estado reactivo solo con los productos efectivamente eliminados de la base de datos
+    if (deletedIds.length > 0) {
+      const deletedSet = new Set(deletedIds);
+      this.products.update((prev) => prev.filter((p) => !deletedSet.has(p.id)));
+      this.productService.removeProducts(deletedIds);
+    }
+
+    if (remainingIds.length > 0) {
+      const reason = lastDbError
+        ? `Detalle de Supabase: ${lastDbError}`
+        : 'La base de datos bloqueó la eliminación (verifica las políticas RLS de DELETE en products / product_variants o referencias activas).';
+      throw new Error(
+        `No se ${remainingIds.length === 1 ? 'pudo eliminar 1 producto' : `pudieron eliminar ${remainingIds.length} productos`} de la base de datos. ${reason}`
+      );
+    }
+
+    return { deletedIds, failedIds: [] };
   }
 
-  async deleteProduct(productId: string): Promise<void> {
-    await this.deleteProducts([productId]);
+  async deleteProduct(productId: string): Promise<{ deletedIds: string[]; failedIds: string[] }> {
+    return this.deleteProducts([productId]);
   }
 
   // ====================================================================
