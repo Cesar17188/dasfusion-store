@@ -1293,11 +1293,14 @@ export class AdminService {
 
   async fetchSalesOrders(): Promise<void> {
     let dbOrders: AdminSalesOrderWithDetails[] = [];
+    let fetchedFromDb = false;
+
     try {
       const { data: orders, error: oErr } = await (this.supabase.from('sales_orders') as any).select('*').order('created_at', { ascending: false });
       const { data: items, error: iErr } = await (this.supabase.from('sales_order_items') as any).select('*');
 
-      if (!oErr && !iErr && orders) {
+      if (!oErr && !iErr && Array.isArray(orders)) {
+        fetchedFromDb = true;
         const ordersList = orders as DbSalesOrder[];
         const itemsList = (items || []) as DbSalesOrderItem[];
 
@@ -1363,35 +1366,41 @@ export class AdminService {
       console.error('Error al cargar órdenes de venta desde Supabase:', err);
     }
 
-    // Merge Supabase orders with locally saved orders (ensures no web/POS orders or receipts are ever lost)
-    const localOrders = this.loadLocalOrders();
-    const mergedMap = new Map<string, AdminSalesOrderWithDetails>();
-    localOrders.forEach((o) => mergedMap.set(o.id, o));
-    dbOrders.forEach((dbOrd) => {
-      const localOrd = mergedMap.get(dbOrd.id);
-      const effectiveReceipt = dbOrd.payment_receipt_url ?? localOrd?.payment_receipt_url ?? null;
-      let effectiveStatus = dbOrd.status;
-      if (localOrd?.status === 'cancelled') {
-        effectiveStatus = 'cancelled';
-      } else if (effectiveReceipt && effectiveStatus === 'pending') {
-        effectiveStatus = 'processing';
-      } else if (localOrd && localOrd.status !== 'pending' && dbOrd.status === 'pending') {
-        effectiveStatus = localOrd.status;
-      }
+    // Supabase es la fuente de verdad: si respondió correctamente, purgar de caché local
+    // cualquier pedido que ya no exista en la base de datos (ej. pedidos eliminados).
+    if (fetchedFromDb) {
+      const localMap = new Map<string, AdminSalesOrderWithDetails>(
+        this.loadLocalOrders().map((o) => [o.id, o])
+      );
 
-      mergedMap.set(dbOrd.id, {
-        ...dbOrd,
-        status: effectiveStatus,
-        payment_receipt_url: effectiveReceipt
-      });
-    });
+      const syncedList = dbOrders
+        .map((dbOrd) => {
+          const localOrd = localMap.get(dbOrd.id);
+          const effectiveReceipt = dbOrd.payment_receipt_url ?? localOrd?.payment_receipt_url ?? null;
+          let effectiveStatus = dbOrd.status;
+          if (effectiveReceipt && effectiveStatus === 'pending') {
+            effectiveStatus = 'processing';
+          }
+          return {
+            ...dbOrd,
+            status: effectiveStatus,
+            payment_receipt_url: effectiveReceipt
+          };
+        })
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
-    const mergedList = Array.from(mergedMap.values()).sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
+      this.salesOrders.set(syncedList);
+      this.saveLocalOrders(syncedList);
+      return;
+    }
 
-    this.salesOrders.set(mergedList);
-    this.saveLocalOrders(mergedList);
+    // Solo si hubo fallo de red al consultar Supabase, conservar caché local si aún no hay datos en memoria
+    if (this.salesOrders().length === 0) {
+      const fallbackLocal = this.loadLocalOrders().sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      this.salesOrders.set(fallbackLocal);
+    }
   }
 
   async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
