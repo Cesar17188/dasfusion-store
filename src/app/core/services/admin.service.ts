@@ -1052,23 +1052,43 @@ export class AdminService {
       await (this.supabase.from('product_bundle_items') as any).delete().in('child_variant_id', variantIds);
     } catch {}
 
-    // 2. Limpiar referencias en purchase_order_items (intentar desvincular con NULL primero; si es NOT NULL, eliminar fila)
+    // 2. Limpiar referencias en purchase_order_items
     try {
-      const { error: poNullErr } = await (this.supabase.from('purchase_order_items') as any)
-        .update({ variant_id: null })
+      const { data: poRefs } = await (this.supabase.from('purchase_order_items') as any)
+        .select('id')
         .in('variant_id', variantIds);
-      if (poNullErr) {
-        await (this.supabase.from('purchase_order_items') as any).delete().in('variant_id', variantIds);
+
+      if (Array.isArray(poRefs) && poRefs.length > 0) {
+        const poRefIds = poRefs.map((r: any) => r.id);
+        const { data: poUpdated, error: poNullErr } = await (this.supabase.from('purchase_order_items') as any)
+          .update({ variant_id: null })
+          .in('id', poRefIds)
+          .select('id');
+
+        // Si falló el NULL o RLS no actualizó todas las filas, intentar eliminarlas directamente
+        if (poNullErr || !Array.isArray(poUpdated) || poUpdated.length < poRefIds.length) {
+          await (this.supabase.from('purchase_order_items') as any).delete().in('id', poRefIds);
+        }
       }
     } catch {}
 
-    // 3. Limpiar referencias en sales_order_items (intentar desvincular con NULL primero; si es NOT NULL, eliminar fila)
+    // 3. Limpiar referencias en sales_order_items
     try {
-      const { error: soNullErr } = await (this.supabase.from('sales_order_items') as any)
-        .update({ variant_id: null })
+      const { data: soRefs } = await (this.supabase.from('sales_order_items') as any)
+        .select('id')
         .in('variant_id', variantIds);
-      if (soNullErr) {
-        await (this.supabase.from('sales_order_items') as any).delete().in('variant_id', variantIds);
+
+      if (Array.isArray(soRefs) && soRefs.length > 0) {
+        const soRefIds = soRefs.map((r: any) => r.id);
+        const { data: soUpdated, error: soNullErr } = await (this.supabase.from('sales_order_items') as any)
+          .update({ variant_id: null })
+          .in('id', soRefIds)
+          .select('id');
+
+        // Si falló el NULL o RLS no actualizó todas las filas, intentar eliminarlas directamente
+        if (soNullErr || !Array.isArray(soUpdated) || soUpdated.length < soRefIds.length) {
+          await (this.supabase.from('sales_order_items') as any).delete().in('id', soRefIds);
+        }
       }
     } catch {}
   }
