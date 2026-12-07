@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SupabaseService } from './supabase.service';
+import { RealtimeSyncService } from './realtime-sync.service';
 
 export interface PromoBanner {
   id: string;
@@ -42,12 +43,14 @@ export const DEFAULT_PROMO_BANNERS: PromoBanner[] = [
 })
 export class BannerService {
   private readonly supabase = inject(SupabaseService);
+  private readonly realtimeSync = inject(RealtimeSyncService);
 
   readonly banners = signal<PromoBanner[]>(this.loadFromLocalStorage());
   readonly isLoading = signal<boolean>(false);
 
   constructor() {
     this.loadBanners();
+    this.realtimeSync.register('banners', () => this.loadBanners(true));
   }
 
   private loadFromLocalStorage(): PromoBanner[] {
@@ -74,19 +77,30 @@ export class BannerService {
     } catch {}
   }
 
-  async loadBanners(): Promise<void> {
-    this.isLoading.set(true);
+  async loadBanners(silent = false): Promise<void> {
+    if (!silent) {
+      this.isLoading.set(true);
+    }
     try {
-      const { data, error } = await (this.supabase.from('promo_banners' as any) as any)
+      let { data, error } = await (this.supabase.publicFrom('promo_banners' as any) as any)
         .select('*')
         .order('display_order', { ascending: true })
         .order('created_at', { ascending: true });
+
+      if (error || !data) {
+        const authRes = await (this.supabase.from('promo_banners' as any) as any)
+          .select('*')
+          .order('display_order', { ascending: true })
+          .order('created_at', { ascending: true });
+        data = authRes.data;
+        error = authRes.error;
+      }
 
       if (!error && Array.isArray(data)) {
         if (data.length > 0) {
           this.banners.set(data as PromoBanner[]);
           this.saveToLocalStorage(data as PromoBanner[]);
-        } else {
+        } else if (!silent) {
           // Si la tabla existe pero está vacía y no se ha inicializado en local, usar el estado actual
           const local = this.loadFromLocalStorage();
           this.banners.set(local);
@@ -95,7 +109,9 @@ export class BannerService {
     } catch {
       // Fallback silencioso a los banners locales / por defecto
     } finally {
-      this.isLoading.set(false);
+      if (!silent) {
+        this.isLoading.set(false);
+      }
     }
   }
 
@@ -163,6 +179,7 @@ export class BannerService {
         const updated = [...this.banners(), data as PromoBanner];
         this.banners.set(updated);
         this.saveToLocalStorage(updated);
+        this.realtimeSync.notifyLocalChange('banners');
         return data as PromoBanner;
       }
     } catch {}
@@ -170,6 +187,7 @@ export class BannerService {
     const updated = [...this.banners(), newBanner];
     this.banners.set(updated);
     this.saveToLocalStorage(updated);
+    this.realtimeSync.notifyLocalChange('banners');
     return newBanner;
   }
 
@@ -186,6 +204,7 @@ export class BannerService {
     );
     this.banners.set(updated);
     this.saveToLocalStorage(updated);
+    this.realtimeSync.notifyLocalChange('banners');
   }
 
   async removeBanner(bannerId: string): Promise<void> {
@@ -196,11 +215,13 @@ export class BannerService {
     const updated = this.banners().filter((b) => b.id !== bannerId);
     this.banners.set(updated);
     this.saveToLocalStorage(updated);
+    this.realtimeSync.notifyLocalChange('banners');
   }
 
   async resetDefaultBanners(): Promise<void> {
     this.banners.set([...DEFAULT_PROMO_BANNERS]);
     this.saveToLocalStorage(DEFAULT_PROMO_BANNERS);
+    this.realtimeSync.notifyLocalChange('banners');
   }
 }
 

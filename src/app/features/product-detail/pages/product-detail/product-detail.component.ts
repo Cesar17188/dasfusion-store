@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, effect, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Product, ProductBundle, ProductVariant } from '../../../../core/models/product.model';
@@ -33,6 +33,7 @@ export class ProductDetailComponent implements OnInit {
   readonly seoService = inject(SeoService);
   readonly taxService = inject(TaxService);
 
+  protected readonly currentSlug = signal<string | null>(null);
   protected readonly product = signal<Product | null>(null);
   protected readonly relatedProducts = signal<Product[]>([]);
   protected readonly selectedVariant = signal<ProductVariant | null>(null);
@@ -103,9 +104,34 @@ export class ProductDetailComponent implements OnInit {
   private touchStartX = 0;
   private touchEndX = 0;
 
+  constructor() {
+    // Mantiene el detalle del producto actualizado en tiempo real cuando cambian precios, stock o datos en Supabase
+    effect(() => {
+      const slug = this.currentSlug();
+      // Dependencia reactiva al catálogo en tiempo real
+      const allProducts = this.productService.products();
+      if (!slug || allProducts.length === 0) return;
+
+      const updated = this.productService.getProductBySlug(slug) || this.productService.getProductById(slug);
+      if (!updated) return;
+
+      this.product.set(updated);
+      this.relatedProducts.set(this.productService.getRelatedProducts(updated, 3));
+
+      const currentVarId = this.selectedVariant()?.id;
+      if (updated.variants && updated.variants.length > 0) {
+        const matched = currentVarId ? updated.variants.find((v) => v.id === currentVarId) : null;
+        this.selectedVariant.set(matched || updated.variants[0]);
+      } else {
+        this.selectedVariant.set(null);
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.route.paramMap.subscribe(async (params) => {
       const slug = params.get('slug');
+      this.currentSlug.set(slug);
       if (!slug) {
         this.product.set(null);
         return;

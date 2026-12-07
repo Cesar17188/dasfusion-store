@@ -45,6 +45,7 @@ export interface AdminPurchaseOrderWithDetails extends DbPurchaseOrder {
 
 import { TaxService } from './tax.service';
 import { ProductService } from './product.service';
+import { RealtimeSyncService } from './realtime-sync.service';
 
 @Injectable({
   providedIn: 'root'
@@ -53,6 +54,7 @@ export class AdminService {
   private readonly supabase = inject(SupabaseService);
   readonly taxService = inject(TaxService);
   private readonly productService = inject(ProductService);
+  readonly realtimeSync = inject(RealtimeSyncService);
 
   // Reactive State Signals
   readonly leads = signal<DbCrmLead[]>([]);
@@ -110,23 +112,41 @@ export class AdminService {
 
   constructor() {
     this.loadAllData();
+    this.registerRealtimeSubscriptions();
   }
 
-  async loadAllData(): Promise<void> {
-    this.isLoading.set(true);
+  private registerRealtimeSubscriptions(): void {
+    this.realtimeSync.register('catalog', () => this.refreshCatalogData());
+    this.realtimeSync.register('orders', () => this.fetchSalesOrders());
+    this.realtimeSync.register('purchases', () => this.fetchSuppliersAndPurchases());
+    this.realtimeSync.register('customers', () => this.fetchProfiles());
+    this.realtimeSync.register('crm', () => this.fetchCrmData());
+  }
+
+  async refreshCatalogData(): Promise<void> {
+    await this.fetchCategoriesAndBrands();
+    await this.fetchProductsAndVariants();
+  }
+
+  async loadAllData(silent = false): Promise<void> {
+    if (!silent) {
+      this.isLoading.set(true);
+    }
     try {
       await Promise.allSettled([
         this.fetchProfiles(),
-        this.fetchCategoriesAndBrands(),
-        this.fetchProductsAndVariants(),
+        this.refreshCatalogData(),
         this.fetchSalesOrders(),
         this.fetchSuppliersAndPurchases(),
         this.fetchCrmData()
       ]);
+      this.realtimeSync.lastSyncedAt.set(new Date());
     } catch {
-      // If any network issue, fallback mock data is already populated
+      // Keep existing state on transient network failure
     } finally {
-      this.isLoading.set(false);
+      if (!silent) {
+        this.isLoading.set(false);
+      }
     }
   }
 
@@ -494,7 +514,9 @@ export class AdminService {
       console.error('Error al cargar productos en Admin desde Supabase:', err);
     }
 
-    this.products.set([]);
+    if (this.products().length === 0) {
+      this.products.set([]);
+    }
   }
 
   async updateVariantStock(variantId: string, physicalStock: number, virtualStock?: number): Promise<void> {
@@ -537,6 +559,7 @@ export class AdminService {
 
     // Sincronizar de inmediato el stock en la vista pública de la tienda
     this.productService.updateVariantStockInStore(variantId, phys, virt);
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   /**
@@ -647,6 +670,7 @@ export class AdminService {
         } : v))
       }))
     );
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   async updateVariantDiscount(
@@ -730,6 +754,7 @@ export class AdminService {
         )
       }))
     );
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   async uploadProductImage(file: File): Promise<string> {
@@ -872,6 +897,7 @@ export class AdminService {
     };
 
     this.products.update((prev) => [fullProd, ...prev]);
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   async createProductWithVariant(
@@ -1128,6 +1154,7 @@ export class AdminService {
         };
       })
     );
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   async toggleProductStatus(productId: string): Promise<void> {
@@ -1224,6 +1251,7 @@ export class AdminService {
       const deletedSet = new Set(deletedIds);
       this.products.update((prev) => prev.filter((p) => !deletedSet.has(p.id)));
       this.productService.removeProducts(deletedIds);
+      this.realtimeSync.notifyLocalChange('catalog');
     }
 
     if (remainingIds.length > 0) {
@@ -1388,6 +1416,7 @@ export class AdminService {
       this.saveLocalOrders(updated);
       return updated;
     });
+    this.realtimeSync.notifyLocalChange('orders');
   }
 
   /**
@@ -1438,7 +1467,8 @@ export class AdminService {
     });
 
     // Sincronizar catálogo de la tienda con la base de datos para reflejar el stock restituido
-    await this.productService.loadProductsFromDatabase();
+    await this.productService.loadProductsFromDatabase(true);
+    this.realtimeSync.notifyLocalChange(['orders', 'catalog']);
   }
 
   async updateOrderTax(orderId: string, newTaxRate: number): Promise<void> {

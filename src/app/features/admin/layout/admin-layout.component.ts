@@ -5,6 +5,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { AdminService } from '../../../core/services/admin.service';
 import { TaxService } from '../../../core/services/tax.service';
 import { BannerService } from '../../../core/services/banner.service';
+import { RealtimeSyncService } from '../../../core/services/realtime-sync.service';
+import { ProductService } from '../../../core/services/product.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -237,22 +239,39 @@ import { BannerService } from '../../../core/services/banner.service';
               </nav>
             </div>
 
-            <!-- Quick Sync State -->
+            <!-- Quick Sync State (Supabase Realtime Live Indicator) -->
             <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/30 space-y-2">
               <div class="flex items-center justify-between text-xs font-semibold text-on-surface-variant">
                 <span>Estado Supabase</span>
-                <span class="flex items-center gap-1 text-[10px] text-emerald-400">
-                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Conectado
-                </span>
+                @if (realtimeSync.connectionStatus() === 'connected') {
+                  <span class="flex items-center gap-1 text-[10px] text-emerald-400 font-bold" title="Escuchando cambios en vivo de Supabase Realtime">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Tiempo Real
+                  </span>
+                } @else if (realtimeSync.connectionStatus() === 'connecting' || realtimeSync.connectionStatus() === 'reconnecting') {
+                  <span class="flex items-center gap-1 text-[10px] text-amber-300 font-semibold">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span> Conectando...
+                  </span>
+                } @else {
+                  <span class="flex items-center gap-1 text-[10px] text-sky-400 font-semibold" title="Sincronización automática activa cada 20s">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse"></span> Auto-Sync
+                  </span>
+                }
               </div>
+              @if (realtimeSync.lastSyncedAt(); as lastSync) {
+                <div class="text-[10px] text-outline flex items-center justify-between">
+                  <span>Última sync:</span>
+                  <span class="font-mono text-on-surface-variant">{{ lastSync | date:'HH:mm:ss' }}</span>
+                </div>
+              }
               <button
-                (click)="adminService.loadAllData()"
-                class="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg bg-surface-container-high hover:bg-[#343538] text-[11px] text-[#aec7f7] font-medium transition cursor-pointer"
+                type="button"
+                (click)="syncAllNow()"
+                class="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-[11px] text-primary font-medium transition cursor-pointer"
               >
-                <svg class="w-3.5 h-3.5" [class.animate-spin]="adminService.isLoading()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5" [class.animate-spin]="adminService.isLoading() || realtimeSync.isSyncing()" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                Sincronizar Datos
+                {{ realtimeSync.isSyncing() ? 'Sincronizando...' : 'Sincronizar Ahora' }}
               </button>
             </div>
           </div>
@@ -286,9 +305,20 @@ export class AdminLayoutComponent {
   readonly adminService = inject(AdminService);
   readonly taxService = inject(TaxService);
   readonly bannerService = inject(BannerService);
+  readonly realtimeSync = inject(RealtimeSyncService);
+  private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
 
   readonly isSidebarOpen = signal<boolean>(false);
+
+  async syncAllNow(): Promise<void> {
+    await Promise.allSettled([
+      this.adminService.loadAllData(),
+      this.productService.loadProductsFromDatabase(true),
+      this.bannerService.loadBanners(true),
+      this.taxService.syncTaxConfigFromDatabase()
+    ]);
+  }
 
   closeSidebarOnMobile(): void {
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {

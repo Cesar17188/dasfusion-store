@@ -3,6 +3,7 @@ import { Product, ProductFilter } from '../models/product.model';
 import { SupabaseService } from './supabase.service';
 import { DbProduct, DbCategory, DbBrand } from '../models/supabase.model';
 import { TaxService } from './tax.service';
+import { RealtimeSyncService } from './realtime-sync.service';
 
 const NEW_PROMO_STORAGE_KEY = 'das_new_products_promo_ids_v1';
 const NEW_PROMO_CUSTOMIZED_KEY = 'das_new_products_promo_customized_v1';
@@ -13,6 +14,7 @@ const NEW_PROMO_CUSTOMIZED_KEY = 'das_new_products_promo_customized_v1';
 export class ProductService {
   private readonly supabaseService = inject(SupabaseService);
   private readonly taxService = inject(TaxService);
+  private readonly realtimeSync = inject(RealtimeSyncService);
   private readonly productsSignal = signal<Product[]>([]);
   private readonly categoriesSignal = signal<string[]>([]);
   private readonly brandsSignal = signal<string[]>([]);
@@ -21,6 +23,7 @@ export class ProductService {
   readonly dbCategories = this.rawCategoriesSignal.asReadonly();
   readonly dbBrands = this.rawBrandsSignal.asReadonly();
   readonly isLoading = signal<boolean>(true);
+  private isRefreshing = false;
 
   /**
    * IDs of products selected by the administrator to appear in the
@@ -68,10 +71,15 @@ export class ProductService {
 
   constructor() {
     this.loadProductsFromDatabase();
+    this.realtimeSync.register('catalog', () => this.loadProductsFromDatabase(true));
   }
 
-  async loadProductsFromDatabase(): Promise<void> {
-    this.isLoading.set(true);
+  async loadProductsFromDatabase(silent = false): Promise<void> {
+    if (this.isRefreshing && silent) return;
+    this.isRefreshing = true;
+    if (!silent) {
+      this.isLoading.set(true);
+    }
     try {
       let [prodRes, varRes, catRes, brandRes] = await Promise.all([
         (this.supabaseService.publicFrom('products') as any).select('*').order('created_at', { ascending: false }),
@@ -236,14 +244,19 @@ export class ProductService {
           const cleaned = this.newPromoProductIds().filter((id) => validIds.has(id));
           this.newPromoProductIds.set(cleaned);
         }
-      } else {
+      } else if (!silent) {
         this.productsSignal.set([]);
       }
     } catch (err) {
       console.error('Error al cargar productos desde Supabase:', err);
-      this.productsSignal.set([]);
+      if (!silent) {
+        this.productsSignal.set([]);
+      }
     } finally {
-      this.isLoading.set(false);
+      this.isRefreshing = false;
+      if (!silent) {
+        this.isLoading.set(false);
+      }
     }
   }
 
@@ -299,6 +312,7 @@ export class ProductService {
     this.newPromoProductIds.set(updated);
     this.saveNewPromoIdsToStorage(updated, true);
     await this.persistProductNewPromoFlagInDb(productId, shouldInclude, updated.indexOf(productId) + 1);
+    this.realtimeSync.notifyLocalChange('catalog');
     return shouldInclude;
   }
 
@@ -318,6 +332,7 @@ export class ProductService {
     await Promise.allSettled(
       current.map((id, i) => this.persistProductNewPromoFlagInDb(id, true, i + 1))
     );
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   async clearNewStripProducts(): Promise<void> {
@@ -327,6 +342,7 @@ export class ProductService {
     await Promise.allSettled(
       previous.map((id) => this.persistProductNewPromoFlagInDb(id, false, null))
     );
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   async restoreDefaultNewStripProducts(count = 4): Promise<void> {
@@ -344,6 +360,7 @@ export class ProductService {
       ...toDisable.map((id) => this.persistProductNewPromoFlagInDb(id, false, null)),
       ...defaultIds.map((id, idx) => this.persistProductNewPromoFlagInDb(id, true, idx + 1))
     ]);
+    this.realtimeSync.notifyLocalChange('catalog');
   }
 
   private async persistProductNewPromoFlagInDb(

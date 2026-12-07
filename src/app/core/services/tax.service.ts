@@ -1,5 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { SupabaseService } from './supabase.service';
+import { RealtimeSyncService } from './realtime-sync.service';
 
 export interface TaxPreset {
   rate: number;
@@ -28,6 +29,7 @@ export const TAX_PRESETS: TaxPreset[] = [
 })
 export class TaxService {
   private readonly supabase = inject(SupabaseService);
+  private readonly realtimeSync = inject(RealtimeSyncService);
   private readonly STORAGE_RATE_KEY = 'das_tax_rate';
   private readonly STORAGE_REASON_KEY = 'das_tax_reason';
 
@@ -48,6 +50,7 @@ export class TaxService {
     this.loadPersistedTaxConfig();
     this.listenToStorageEvents();
     this.syncTaxConfigFromDatabase();
+    this.realtimeSync.register('tax', () => this.syncTaxConfigFromDatabase());
   }
 
   private listenToStorageEvents(): void {
@@ -181,6 +184,8 @@ export class TaxService {
         );
       }
     } catch {}
+
+    this.realtimeSync.notifyLocalChange('tax');
   }
 
   calculateTax(subtotal: number): number {
