@@ -32,6 +32,9 @@ export interface ParsedImportItem {
   variant_name: string;
   image_url?: string;
   short_description?: string;
+  specifications?: ProductSpecification[];
+  specsCount?: number;
+  specsPreview?: string;
   isExisting: boolean;
   isValid: boolean;
   errorMessage?: string;
@@ -2283,8 +2286,40 @@ export interface ParsedImportItem {
                   <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-[10px]">stock_virtual</span>
                   <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-[10px]">variante</span>
                   <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-[10px]">imagen_url</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px]">ficha_tecnica</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px]">spec_*</span>
                 </div>
-                <p class="text-outline text-[10px]">Si el SKU ya existe en la tienda, actualizará automáticamente sus existencias y descuentos.</p>
+                <p class="text-outline text-[10px]">Si el SKU ya existe, actualizará precios, stock, descuentos y ficha técnica.</p>
+              </div>
+            </div>
+
+            <!-- Technical Specs Format Guide -->
+            <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-3.5 text-[11px] space-y-2">
+              <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+                <span>📋</span> ¿Cómo cargar la Ficha Técnica desde Excel (.xlsx) o CSV?
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[10px] text-on-surface-variant">
+                <div class="bg-surface-container-lowest/80 border border-outline-variant/30 rounded-lg p-2.5 space-y-1">
+                  <div class="font-bold text-on-surface">1. Columna <code class="text-emerald-300">ficha_tecnica</code></div>
+                  <p class="text-outline">Separa con <code class="text-primary">|</code> o saltos de línea. Usa <code class="text-primary">[Sección]</code> opcional:</p>
+                  <code class="block text-[9px] text-emerald-200/90 bg-surface-container p-1.5 rounded font-mono break-all">
+                    [Rendimiento] Socket: AM5 | Núcleos: 8 | [Energía] TDP: 120W
+                  </code>
+                </div>
+                <div class="bg-surface-container-lowest/80 border border-outline-variant/30 rounded-lg p-2.5 space-y-1">
+                  <div class="font-bold text-on-surface">2. Hoja 2 <code class="text-emerald-300">FichaTecnica</code> (.xlsx)</div>
+                  <p class="text-outline">Ideal para fichas largas. Agrega una pestaña con columnas:</p>
+                  <code class="block text-[9px] text-emerald-200/90 bg-surface-container p-1.5 rounded font-mono">
+                    sku | seccion | caracteristica | valor
+                  </code>
+                </div>
+                <div class="bg-surface-container-lowest/80 border border-outline-variant/30 rounded-lg p-2.5 space-y-1">
+                  <div class="font-bold text-on-surface">3. Columnas <code class="text-emerald-300">spec_*</code></div>
+                  <p class="text-outline">Cualquier columna que inicie con <code class="text-primary">spec_</code> se importa sola:</p>
+                  <code class="block text-[9px] text-emerald-200/90 bg-surface-container p-1.5 rounded font-mono">
+                    spec_Socket | spec_Capacidad | spec_Garantia
+                  </code>
+                </div>
               </div>
             </div>
 
@@ -2481,6 +2516,7 @@ export interface ParsedImportItem {
                           <th class="py-2.5 px-3 text-right">Descuento</th>
                           <th class="py-2.5 px-3 text-center">Stock</th>
                           <th class="py-2.5 px-3">Variante</th>
+                          <th class="py-2.5 px-3 text-center">Ficha Técnica</th>
                           <th class="py-2.5 px-3 text-center"></th>
                         </tr>
                       </thead>
@@ -2535,6 +2571,18 @@ export interface ParsedImportItem {
                             </td>
                             <td class="py-2 px-3 whitespace-nowrap text-outline text-[11px]">
                               {{ item.variant_name }}
+                            </td>
+                            <td class="py-2 px-3 text-center whitespace-nowrap">
+                              @if (item.specsCount && item.specsCount > 0) {
+                                <span
+                                  class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold text-[10px]"
+                                  [title]="item.specsPreview || ''"
+                                >
+                                  📋 {{ item.specsCount }} {{ item.specsCount === 1 ? 'dato' : 'datos' }}
+                                </span>
+                              } @else {
+                                <span class="text-outline text-[11px]">—</span>
+                              }
                             </td>
                             <td class="py-2 px-3 text-center whitespace-nowrap">
                               <button
@@ -4150,7 +4198,8 @@ export class InventoryManagementComponent {
       'stock_virtual',
       'variante',
       'imagen_url',
-      'descripcion'
+      'descripcion',
+      'ficha_tecnica'
     ];
 
     const sampleRows = [
@@ -4166,7 +4215,8 @@ export class InventoryManagementComponent {
         '5',
         'Box con Cooler',
         'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80',
-        'Procesador gaming 8 nucleos 16 hilos con 3D V-Cache'
+        'Procesador gaming 8 nucleos 16 hilos con 3D V-Cache',
+        '[Rendimiento] Socket: AM5 | Núcleos / Hilos: 8 / 16 | Frecuencia Boost: 5.0 GHz | Caché L3: 96MB | [Energía] TDP: 120W'
       ],
       [
         'COR-DDR5-32GB-6000',
@@ -4180,7 +4230,8 @@ export class InventoryManagementComponent {
         '10',
         'Negro RGB',
         'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=600&q=80',
-        'Kit de memoria RAM DDR5 de alto rendimiento'
+        'Kit de memoria RAM DDR5 de alto rendimiento',
+        '[Memoria] Tipo: DDR5 | Capacidad: 32GB (2x16GB) | Velocidad: 6000 MHz | Latencia: CL36 | [Iluminación] RGB: iCUE Dinámico'
       ],
       [
         'ASUS-RTX4070S-OC',
@@ -4194,7 +4245,8 @@ export class InventoryManagementComponent {
         '2',
         'OC Edition',
         'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=600&q=80',
-        'Tarjeta grafica NVIDIA RTX 4070 Super con disipacion triple fan'
+        'Tarjeta grafica NVIDIA RTX 4070 Super con disipacion triple fan',
+        '[Gráficos] GPU: GeForce RTX 4070 Super | Memoria: 12GB GDDR6X | Interfaz: PCIe 4.0 | [Energía] Fuente Recomendada: 750W'
       ]
     ];
 
@@ -4220,7 +4272,8 @@ export class InventoryManagementComponent {
         stock_virtual: 5,
         variante: 'Box con Cooler',
         imagen_url: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80',
-        descripcion: 'Procesador gaming 8 nucleos 16 hilos con 3D V-Cache'
+        descripcion: 'Procesador gaming 8 nucleos 16 hilos con 3D V-Cache',
+        ficha_tecnica: '[Rendimiento] Socket: AM5 | Núcleos / Hilos: 8 / 16 | Frecuencia Boost: 5.0 GHz | [Energía] TDP: 120W'
       },
       {
         sku: 'COR-DDR5-32GB-6000',
@@ -4234,7 +4287,8 @@ export class InventoryManagementComponent {
         stock_virtual: 10,
         variante: 'Negro RGB',
         imagen_url: 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=600&q=80',
-        descripcion: 'Kit de memoria RAM DDR5 de alto rendimiento'
+        descripcion: 'Kit de memoria RAM DDR5 de alto rendimiento',
+        ficha_tecnica: '[Memoria] Tipo: DDR5 | Capacidad: 32GB (2x16GB) | Velocidad: 6000 MHz | Latencia: CL36'
       },
       {
         sku: 'ASUS-RTX4070S-OC',
@@ -4248,13 +4302,25 @@ export class InventoryManagementComponent {
         stock_virtual: 2,
         variante: 'OC Edition',
         imagen_url: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=600&q=80',
-        descripcion: 'Tarjeta grafica NVIDIA RTX 4070 Super con disipacion triple fan'
+        descripcion: 'Tarjeta grafica NVIDIA RTX 4070 Super con disipacion triple fan',
+        ficha_tecnica: ''
       }
     ];
 
+    // Hoja 2 opcional: FichaTecnica (ideal cuando un producto tiene muchas especificaciones)
+    const sampleSpecsSheet = [
+      { sku: 'ASUS-RTX4070S-OC', seccion: 'Gráficos', caracteristica: 'Motor Gráfico', valor: 'NVIDIA GeForce RTX 4070 Super' },
+      { sku: 'ASUS-RTX4070S-OC', seccion: 'Gráficos', caracteristica: 'Memoria de Video', valor: '12GB GDDR6X' },
+      { sku: 'ASUS-RTX4070S-OC', seccion: 'Conectividad', caracteristica: 'Puertos', valor: '1x HDMI 2.1a, 3x DisplayPort 1.4a' },
+      { sku: 'ASUS-RTX4070S-OC', seccion: 'Energía', caracteristica: 'Fuente Recomendada', valor: '750W 80+ Gold' },
+      { sku: 'AMD-RYZ7-7800X3D', seccion: 'Compatibilidad', caracteristica: 'Memoria Soportada', valor: 'DDR5 hasta 5200 MHz' }
+    ];
+
     const worksheet = XLSX.utils.json_to_sheet(sampleRows);
+    const specsSheet = XLSX.utils.json_to_sheet(sampleSpecsSheet);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Productos');
+    XLSX.utils.book_append_sheet(workbook, specsSheet, 'FichaTecnica');
     XLSX.writeFile(workbook, 'plantilla_productos_dasfusion.xlsx');
   }
 
@@ -4370,7 +4436,8 @@ export class InventoryManagementComponent {
     const firstLine = lines[0];
     const delimiter = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
 
-    const rawHeaders = this.parseCsvLine(lines[0], delimiter).map((h) => this.normalizeHeader(h));
+    const originalHeaders = this.parseCsvLine(lines[0], delimiter);
+    const rawHeaders = originalHeaders.map((h) => this.normalizeHeader(h));
     const items: ParsedImportItem[] = [];
 
     const existingVariantsMap = new Map<string, DbProductVariant>();
@@ -4387,11 +4454,17 @@ export class InventoryManagementComponent {
       if (row.length === 0 || row.every((val) => !val)) continue;
 
       const rowMap: Record<string, string> = {};
+      const dynamicSpecCols: Array<{ header: string; value: string }> = [];
       rawHeaders.forEach((header, idx) => {
-        rowMap[header] = row[idx] ? row[idx].trim() : '';
+        const val = row[idx] ? row[idx].trim() : '';
+        rowMap[header] = val;
+        const origHeader = (originalHeaders[idx] || '').trim();
+        if (val && this.isDynamicSpecColumn(origHeader)) {
+          dynamicSpecCols.push({ header: origHeader, value: val });
+        }
       });
 
-      items.push(this.createParsedItemFromMap(rowMap, existingVariantsMap));
+      items.push(this.createParsedItemFromMap(rowMap, existingVariantsMap, undefined, dynamicSpecCols));
     }
 
     return items;
@@ -4433,6 +4506,9 @@ export class InventoryManagementComponent {
     const rawRows = XLSX.utils.sheet_to_json<Record<string, any>>(worksheet, { defval: '' });
     if (!rawRows || rawRows.length === 0) return [];
 
+    // Buscar si existe una segunda pestaña de Ficha Técnica (ej. "FichaTecnica", "Especificaciones", "Specs")
+    const specsBySku = this.parseWorkbookSpecsSheet(workbook);
+
     const existingVariantsMap = new Map<string, DbProductVariant>();
     for (const prod of this.adminService.products()) {
       for (const v of prod.variants || []) {
@@ -4445,17 +4521,221 @@ export class InventoryManagementComponent {
     const items: ParsedImportItem[] = [];
     for (const row of rawRows) {
       const rowMap: Record<string, string> = {};
+      const dynamicSpecCols: Array<{ header: string; value: string }> = [];
       for (const [key, val] of Object.entries(row)) {
+        const strVal = val !== null && val !== undefined ? String(val).trim() : '';
         const normKey = this.normalizeHeader(key);
-        rowMap[normKey] = val !== null && val !== undefined ? String(val).trim() : '';
+        rowMap[normKey] = strVal;
+        if (strVal && this.isDynamicSpecColumn(key)) {
+          dynamicSpecCols.push({ header: key.trim(), value: strVal });
+        }
       }
 
       if (Object.values(rowMap).some((v) => v.length > 0)) {
-        items.push(this.createParsedItemFromMap(rowMap, existingVariantsMap));
+        const skuKey = (rowMap['sku'] || '').trim().toUpperCase();
+        const sheetSpecs = skuKey ? specsBySku.get(skuKey) : undefined;
+        items.push(this.createParsedItemFromMap(rowMap, existingVariantsMap, sheetSpecs, dynamicSpecCols));
       }
     }
 
     return items;
+  }
+
+  private isDynamicSpecColumn(rawHeader: string): boolean {
+    const clean = rawHeader
+      .toLowerCase()
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (['ficha_tecnica', 'ficha tecnica', 'fichatecnica'].includes(clean)) return false;
+    return clean.startsWith('spec_') || clean.startsWith('spec:') || clean.startsWith('ficha_') || clean.startsWith('ficha:');
+  }
+
+  private parseWorkbookSpecsSheet(workbook: XLSX.WorkBook): Map<string, ProductSpecification[]> {
+    const result = new Map<string, ProductSpecification[]>();
+    if (!workbook.SheetNames || workbook.SheetNames.length < 2) return result;
+
+    const specsSheetName = workbook.SheetNames.slice(1).find((name) => {
+      const norm = name
+        .toLowerCase()
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      return (
+        norm.includes('ficha') ||
+        norm.includes('especific') ||
+        norm.includes('spec') ||
+        norm.includes('tecnic')
+      );
+    });
+
+    if (!specsSheetName) return result;
+    const sheet = workbook.Sheets[specsSheetName];
+    if (!sheet) return result;
+
+    const rows = XLSX.utils.sheet_to_json<Record<string, any>>(sheet, { defval: '' });
+    const skuSectionMap = new Map<string, Map<string, Record<string, string>>>();
+
+    for (const row of rows) {
+      let sku = '';
+      let section = 'Especificaciones Técnicas';
+      let keyName = '';
+      let valText = '';
+
+      for (const [col, rawVal] of Object.entries(row)) {
+        const val = rawVal !== null && rawVal !== undefined ? String(rawVal).trim() : '';
+        const normCol = col
+          .toLowerCase()
+          .trim()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+
+        if (['sku', 'codigo', 'cod', 'producto_sku'].includes(normCol)) sku = val.toUpperCase();
+        else if (['seccion', 'categoria', 'grupo', 'section', 'category'].includes(normCol) && val) section = val;
+        else if (['caracteristica', 'clave', 'propiedad', 'especificacion', 'nombre', 'atributo', 'key', 'spec'].includes(normCol)) keyName = val;
+        else if (['valor', 'detalle', 'dato', 'value'].includes(normCol)) valText = val;
+      }
+
+      if (!sku || !keyName || !valText) continue;
+
+      let sections = skuSectionMap.get(sku);
+      if (!sections) {
+        sections = new Map<string, Record<string, string>>();
+        skuSectionMap.set(sku, sections);
+      }
+      const specsObj = sections.get(section) || {};
+      specsObj[keyName] = valText;
+      sections.set(section, specsObj);
+    }
+
+    skuSectionMap.forEach((sections, sku) => {
+      const list: ProductSpecification[] = [];
+      sections.forEach((specs, category) => {
+        list.push({ category, specs });
+      });
+      if (list.length > 0) {
+        result.set(sku, list);
+      }
+    });
+
+    return result;
+  }
+
+  private parseSpecificationsFromCell(rawText: string): ProductSpecification[] {
+    const trimmed = (rawText || '').trim();
+    if (!trimmed) return [];
+
+    // 1. Intentar JSON directo: [{"category":"...","specs":{...}}] o {"Clave":"Valor"}
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .filter((g) => g && typeof g === 'object' && g.specs && typeof g.specs === 'object')
+            .map((g) => ({
+              category: String(g.category || 'Especificaciones Técnicas').trim(),
+              specs: Object.fromEntries(
+                Object.entries(g.specs)
+                  .filter(([k, v]) => String(k).trim() && String(v ?? '').trim())
+                  .map(([k, v]) => [String(k).trim(), String(v).trim()])
+              )
+            }))
+            .filter((g) => Object.keys(g.specs).length > 0);
+        }
+        if (parsed && typeof parsed === 'object') {
+          const specs = Object.fromEntries(
+            Object.entries(parsed)
+              .filter(([k, v]) => String(k).trim() && String(v ?? '').trim())
+              .map(([k, v]) => [String(k).trim(), String(v).trim()])
+          );
+          return Object.keys(specs).length > 0
+            ? [{ category: 'Especificaciones Técnicas', specs }]
+            : [];
+        }
+      } catch {
+        // Si no era JSON válido, continuar con el parser de texto simple
+      }
+    }
+
+    // 2. Parser de texto estructurado:
+    // Soporta "|" o saltos de línea, secciones "[Sección]" o "Sección > Clave: Valor"
+    const sections = new Map<string, Record<string, string>>();
+    let currentSection = 'Especificaciones Técnicas';
+
+    const tokens = trimmed
+      .split(/\r?\n|\|/)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+
+    for (let token of tokens) {
+      // Detectar encabezado de sección al inicio: "[Rendimiento] Socket: AM5" o "[Rendimiento]"
+      const sectionMatch = token.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (sectionMatch) {
+        currentSection = sectionMatch[1].trim() || currentSection;
+        token = (sectionMatch[2] || '').trim();
+        if (!token) continue;
+      }
+
+      let targetSection = currentSection;
+      let pairText = token;
+
+      // Detectar formato "Sección > Clave: Valor"
+      const arrowIdx = pairText.indexOf('>');
+      const colonIdxCheck = pairText.indexOf(':');
+      if (arrowIdx > 0 && (colonIdxCheck === -1 || arrowIdx < colonIdxCheck)) {
+        targetSection = pairText.slice(0, arrowIdx).trim() || currentSection;
+        pairText = pairText.slice(arrowIdx + 1).trim();
+      }
+
+      const colonIdx = pairText.indexOf(':');
+      const eqIdx = pairText.indexOf('=');
+      const sepIdx = colonIdx > 0 ? colonIdx : eqIdx > 0 ? eqIdx : -1;
+
+      if (sepIdx <= 0) continue;
+
+      const key = pairText.slice(0, sepIdx).trim();
+      const val = pairText.slice(sepIdx + 1).trim();
+      if (!key || !val) continue;
+
+      const bucket = sections.get(targetSection) || {};
+      bucket[key] = val;
+      sections.set(targetSection, bucket);
+    }
+
+    const result: ProductSpecification[] = [];
+    sections.forEach((specs, category) => {
+      if (Object.keys(specs).length > 0) {
+        result.push({ category, specs });
+      }
+    });
+    return result;
+  }
+
+  private mergeSpecifications(
+    ...lists: Array<ProductSpecification[] | undefined>
+  ): ProductSpecification[] {
+    const merged = new Map<string, Record<string, string>>();
+    for (const list of lists) {
+      if (!list) continue;
+      for (const group of list) {
+        const cat = (group.category || 'Especificaciones Técnicas').trim();
+        const existing = merged.get(cat) || {};
+        for (const [k, v] of Object.entries(group.specs || {})) {
+          if (k.trim() && String(v).trim()) {
+            existing[k.trim()] = String(v).trim();
+          }
+        }
+        if (Object.keys(existing).length > 0) {
+          merged.set(cat, existing);
+        }
+      }
+    }
+
+    const result: ProductSpecification[] = [];
+    merged.forEach((specs, category) => {
+      result.push({ category, specs });
+    });
+    return result;
   }
 
   private normalizeHeader(header: string): string {
@@ -4479,12 +4759,17 @@ export class InventoryManagementComponent {
     if (['variante', 'variant_name', 'version', 'variacion'].includes(clean)) return 'variante';
     if (['imagen_url', 'image_url', 'imagen', 'foto', 'imagenes'].includes(clean)) return 'imagen_url';
     if (['descripcion', 'short_description', 'desc', 'detalle'].includes(clean)) return 'descripcion';
+    if (['ficha_tecnica', 'ficha tecnica', 'fichatecnica', 'especificaciones', 'specifications', 'specs', 'caracteristicas'].includes(clean)) {
+      return 'ficha_tecnica';
+    }
     return clean;
   }
 
   private createParsedItemFromMap(
     rowMap: Record<string, string>,
-    existingVariantsMap: Map<string, DbProductVariant>
+    existingVariantsMap: Map<string, DbProductVariant>,
+    sheetSpecs?: ProductSpecification[],
+    dynamicSpecCols?: Array<{ header: string; value: string }>
   ): ParsedImportItem {
     const sku = (rowMap['sku'] || '').trim().toUpperCase();
     const model = (rowMap['modelo'] || '').trim();
@@ -4517,6 +4802,31 @@ export class InventoryManagementComponent {
     const image_url = (rowMap['imagen_url'] || '').trim();
     const short_description = (rowMap['descripcion'] || '').trim();
 
+    // Parsear Ficha Técnica combinando: columna ficha_tecnica + columnas spec_* + hoja 2 FichaTecnica
+    const cellSpecs = this.parseSpecificationsFromCell(rowMap['ficha_tecnica'] || '');
+    let colSpecs: ProductSpecification[] | undefined;
+    if (dynamicSpecCols && dynamicSpecCols.length > 0) {
+      const specsObj: Record<string, string> = {};
+      for (const col of dynamicSpecCols) {
+        const cleanLabel = col.header
+          .replace(/^(spec|ficha)[_:\s]+/i, '')
+          .replace(/_/g, ' ')
+          .trim();
+        if (cleanLabel && col.value) {
+          specsObj[cleanLabel] = col.value;
+        }
+      }
+      if (Object.keys(specsObj).length > 0) {
+        colSpecs = [{ category: 'Especificaciones Técnicas', specs: specsObj }];
+      }
+    }
+
+    const specifications = this.mergeSpecifications(cellSpecs, colSpecs, sheetSpecs);
+    const specsCount = specifications.reduce((acc, g) => acc + Object.keys(g.specs).length, 0);
+    const specsPreview = specifications
+      .map((g) => `${g.category}: ${Object.entries(g.specs).map(([k, v]) => `${k}=${v}`).join(', ')}`)
+      .join(' | ');
+
     const errors: string[] = [];
     if (!sku) errors.push('Falta SKU');
     if (!model) errors.push('Falta Modelo/Nombre');
@@ -4541,6 +4851,9 @@ export class InventoryManagementComponent {
       variant_name,
       image_url: image_url || undefined,
       short_description: short_description || undefined,
+      specifications: specifications.length > 0 ? specifications : undefined,
+      specsCount,
+      specsPreview: specsPreview || undefined,
       isValid,
       errorMessage: errors.join(' • '),
       isExisting,
@@ -4612,16 +4925,21 @@ export class InventoryManagementComponent {
 
         const existing = existingVariantsMap.get(item.sku);
         if (existing) {
-          // UPDATE existing variant price, discount, and stock
+          // UPDATE existing variant price, discount, stock and technical specifications (if provided)
           await this.adminService.updateVariantPrice(existing.variantId, item.price);
           await this.adminService.updateVariantDiscount(existing.variantId, {
             discountPercent: item.discount_percent ?? null,
             compareAtPrice: item.compare_at_price ?? null
           });
           await this.adminService.updateVariantStock(existing.variantId, item.stock_physical, item.stock_virtual);
+          if (item.specifications && item.specifications.length > 0) {
+            await this.adminService.updateProduct(existing.productId, {
+              specifications: item.specifications
+            });
+          }
           updatedCount++;
         } else {
-          // CREATE new product with variant
+          // CREATE new product with variant and technical specifications
           const fallbackImg =
             item.image_url ||
             'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80';
@@ -4633,6 +4951,7 @@ export class InventoryManagementComponent {
               brand_id: brandId,
               short_description: item.short_description || `Producto ${item.model}`,
               images: [fallbackImg],
+              specifications: item.specifications || [],
               product_type: 'standalone',
               is_active: true
             },
