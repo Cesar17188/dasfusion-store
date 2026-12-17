@@ -1,5 +1,5 @@
-import { Component, inject, signal, computed, effect, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, computed, effect, OnInit, OnDestroy, PLATFORM_ID, afterNextRender } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Product, ProductFilter } from '../../../../core/models/product.model';
@@ -28,6 +28,8 @@ export class CatalogListComponent implements OnInit, OnDestroy {
   private readonly cartService = inject(CartService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   protected readonly currentFilter = signal<ProductFilter>({ sortBy: 'featured' });
   protected readonly searchQuery = signal<string>('');
@@ -81,6 +83,10 @@ export class CatalogListComponent implements OnInit, OnDestroy {
       const category = this.currentFilter().category;
       this.seoService.setCatalogSeo(products, category);
     });
+
+    afterNextRender(() => {
+      this.startBannerAutoPlay();
+    });
   }
 
   ngOnInit(): void {
@@ -88,7 +94,6 @@ export class CatalogListComponent implements OnInit, OnDestroy {
     if (this.productService.products().length === 0 && !this.productService.isLoading()) {
       this.productService.loadProductsFromDatabase();
     }
-    this.startBannerAutoPlay();
   }
 
   ngOnDestroy(): void {
@@ -97,7 +102,7 @@ export class CatalogListComponent implements OnInit, OnDestroy {
 
   private startBannerAutoPlay(): void {
     this.stopBannerAutoPlay();
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       this.bannerAutoPlayTimer = setInterval(() => {
         const count = this.bannerService.banners().length;
         if (count > 1) {
@@ -142,7 +147,7 @@ export class CatalogListComponent implements OnInit, OnDestroy {
   onBannerClick(linkUrl?: string | null): void {
     const target = (linkUrl || '').trim() || '/';
     if (/^https?:\/\//i.test(target)) {
-      if (typeof window !== 'undefined') {
+      if (this.isBrowser) {
         window.location.href = target;
       }
       return;

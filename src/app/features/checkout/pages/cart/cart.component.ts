@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../../core/services/cart.service';
@@ -25,6 +25,8 @@ import { StockLimitDialogComponent } from '../../../../shared/components/stock-l
 export class CartComponent {
   readonly cartService = inject(CartService);
   readonly taxService = inject(TaxService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   couponCode = '';
   couponMessage = signal<string>('');
@@ -247,6 +249,7 @@ export class CartComponent {
       </html>
     `;
 
+    if (!this.isBrowser) return;
     const printWindow = window.open('', '_blank', 'width=850,height=900');
     if (printWindow) {
       printWindow.document.open();

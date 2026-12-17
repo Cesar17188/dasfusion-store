@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../../../../core/services/product.service';
+import { SeoService } from '../../../../core/services/seo.service';
 
 export interface BrandViewItem {
   id: string;
@@ -153,6 +154,7 @@ const BRAND_LOGO_DIRECTORY: Record<string, { simpleIcon?: string; domain: string
 })
 export class BrandsListComponent implements OnInit {
   readonly productService = inject(ProductService);
+  private readonly seoService = inject(SeoService);
 
   readonly searchQuery = signal<string>('');
   readonly selectedCategory = signal<string>('');
@@ -166,6 +168,13 @@ export class BrandsListComponent implements OnInit {
   readonly logoStageMap = signal<Record<string, number>>({});
 
   ngOnInit(): void {
+    this.seoService.updateSeo({
+      title: 'Marcas Oficiales de Hardware y Tecnología en Ecuador',
+      description:
+        'Explora todas las marcas oficiales disponibles en DASFUSION Store Ecuador: procesadores, tarjetas gráficas, almacenamiento, cámaras, audio profesional y smartphones.',
+      url: '/brands',
+      type: 'website'
+    });
     if (this.productService.products().length === 0 && !this.productService.isLoading()) {
       this.productService.loadProductsFromDatabase();
     }

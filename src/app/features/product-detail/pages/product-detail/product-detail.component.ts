@@ -129,37 +129,41 @@ export class ProductDetailComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(async (params) => {
-      const slug = params.get('slug');
+    // Suscripción a ActivatedRoute.data (datos resueltos por productResolver en SSR + TransferState)
+    this.route.data.subscribe((data) => {
+      const slug = this.route.snapshot.paramMap.get('slug');
       this.currentSlug.set(slug);
-      if (!slug) {
-        this.product.set(null);
-        return;
-      }
 
-      if (this.productService.isLoading()) {
-        await this.productService.loadProductsFromDatabase();
-      }
+      const resolvedProduct = (data['product'] as Product | null | undefined) ?? null;
+      this.applyResolvedProduct(resolvedProduct, slug);
+    });
+  }
 
-      const found = this.productService.getProductBySlug(slug) || this.productService.getProductById(slug);
-      this.product.set(found || null);
+  private applyResolvedProduct(found: Product | null, slug: string | null): void {
+    this.product.set(found);
+    this.selectedBundle.set(null);
+    this.quantity.set(1);
+    this.selectedImageIndex.set(0);
 
-      if (found) {
-        this.relatedProducts.set(this.productService.getRelatedProducts(found, 3));
-        if (found.variants && found.variants.length > 0) {
-          this.selectedVariant.set(found.variants[0]);
-        } else {
-          this.selectedVariant.set(null);
-        }
-        this.seoService.setProductSeo(found, this.currentDisplayPriceWithTax());
+    if (found) {
+      this.relatedProducts.set(this.productService.getRelatedProducts(found, 3));
+      if (found.variants && found.variants.length > 0) {
+        this.selectedVariant.set(found.variants[0]);
       } else {
-        this.relatedProducts.set([]);
         this.selectedVariant.set(null);
       }
-      this.selectedBundle.set(null);
-      this.quantity.set(1);
-      this.selectedImageIndex.set(0);
-    });
+      // Actualiza dinámicamente desde el servidor <title>, <meta>, Open Graph, canonical y JSON-LD Product
+      this.seoService.setProductSeo(found, this.currentDisplayPriceWithTax());
+    } else {
+      this.relatedProducts.set([]);
+      this.selectedVariant.set(null);
+      this.seoService.updateSeo({
+        title: 'Producto no disponible',
+        description: 'El producto solicitado no se encuentra disponible actualmente en DASFUSION Store.',
+        url: slug ? `/catalog/${slug}` : '/catalog',
+        robots: 'noindex, follow'
+      });
+    }
   }
 
   setImageIndex(index: number): void {

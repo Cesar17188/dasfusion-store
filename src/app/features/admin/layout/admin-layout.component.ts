@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminService } from '../../../core/services/admin.service';
@@ -308,6 +308,8 @@ export class AdminLayoutComponent {
   readonly realtimeSync = inject(RealtimeSyncService);
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly isSidebarOpen = signal<boolean>(false);
 
@@ -321,7 +323,7 @@ export class AdminLayoutComponent {
   }
 
   closeSidebarOnMobile(): void {
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    if (this.isBrowser && window.innerWidth < 1024) {
       this.isSidebarOpen.set(false);
     }
   }

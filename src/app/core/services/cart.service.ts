@@ -1,4 +1,5 @@
-import { Injectable, computed, signal, inject } from '@angular/core';
+import { Injectable, computed, signal, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { CartItem, CartSummary } from '../models/cart.model';
 import { Product, ProductVariant, ProductBundle } from '../models/product.model';
 import { TaxService } from './tax.service';
@@ -7,6 +8,8 @@ import { TaxService } from './tax.service';
   providedIn: 'root'
 })
 export class CartService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly itemsSignal = signal<CartItem[]>([]);
   private readonly couponSignal = signal<{ code: string; discountPercentage: number } | null>(null);
 
@@ -64,7 +67,7 @@ export class CartService {
   }
 
   private loadPersistedCart(): void {
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       const saved = localStorage.getItem('das_cart');
       if (saved) {
         try {
@@ -77,7 +80,7 @@ export class CartService {
   }
 
   private persistCart(): void {
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.setItem('das_cart', JSON.stringify(this.itemsSignal()));
     }
   }
@@ -152,7 +155,7 @@ export class CartService {
   clearCart(): void {
     this.itemsSignal.set([]);
     this.couponSignal.set(null);
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.removeItem('das_cart');
     }
   }

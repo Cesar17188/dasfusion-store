@@ -268,16 +268,20 @@ export class SeoService {
    * Configura SEO y AEO (Product + Offer + BreadcrumbList JSON-LD) para la ficha de producto
    */
   setProductSeo(product: Product, finalPriceWithTax: number): void {
-    const title = `${product.name} (${product.brand}) - Comprar en Ecuador`;
+    const primarySku = product.variants?.[0]?.sku || product.id;
+    const title =
+      primarySku && primarySku !== product.id
+        ? `${product.name} | SKU: ${primarySku} (${product.brand})`
+        : `${product.name} (${product.brand}) - Comprar en Ecuador`;
     const description =
       product.shortDescription ||
       product.description ||
-      `DASFUSION Store ofrece ${product.name} de la marca ${product.brand} con garantía directa de 12 meses y envío asegurado a todo el Ecuador.`;
+      `DASFUSION Store ofrece ${product.name} (SKU: ${primarySku}) de la marca ${product.brand} con garantía directa de 12 meses y envío asegurado a todo el Ecuador.`;
 
     this.updateSeo({
       title,
       description,
-      keywords: `${product.name}, ${product.brand}, ${product.category}, ${(product.tags || []).join(', ')}, comprar en ecuador, dasfusion store`,
+      keywords: `${product.name}, ${primarySku}, ${product.brand}, ${product.category}, ${(product.tags || []).join(', ')}, comprar en ecuador, dasfusion store`,
       url: `/catalog/${product.slug}`,
       image: product.images?.[0] || this.defaultImage,
       type: 'product',

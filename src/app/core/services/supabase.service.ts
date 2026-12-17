@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Database } from '../models/supabase.model';
 import { environment } from '../../../environments/environment';
@@ -7,21 +8,28 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class SupabaseService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+
   private supabase: SupabaseClient<Database>;
   private publicSupabase: SupabaseClient<Database>;
 
   constructor() {
-    this.cleanExpiredLocalSession();
+    if (this.isBrowser) {
+      this.cleanExpiredLocalSession();
+    }
 
-    // Cliente principal de autenticación y operaciones de usuario/admin
+    // Cliente principal de autenticación y operaciones de usuario/admin.
+    // En SSR (Node.js) desactivamos persistSession, autoRefreshToken y detectSessionInUrl
+    // para evitar accesos a localStorage/window en el servidor.
     this.supabase = createClient<Database>(
       environment.supabaseUrl,
       environment.supabaseAnonKey,
       {
         auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
+          persistSession: this.isBrowser,
+          autoRefreshToken: this.isBrowser,
+          detectSessionInUrl: this.isBrowser
         }
       }
     );
@@ -32,7 +40,12 @@ export class SupabaseService {
       environment.supabaseUrl,
       environment.supabaseAnonKey,
       {
-        accessToken: async () => environment.supabaseAnonKey
+        accessToken: async () => environment.supabaseAnonKey,
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
       }
     );
   }
@@ -42,7 +55,7 @@ export class SupabaseService {
    * la limpia preventivamente para no provocar errores 401 (JWT expired) en PostgREST.
    */
   private cleanExpiredLocalSession(): void {
-    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (!this.isBrowser || typeof window === 'undefined' || !window.localStorage) return;
 
     try {
       const keysToRemove: string[] = [];
@@ -99,7 +112,7 @@ export class SupabaseService {
    * Prioriza https://store.dasfusion.ec en producción o el origin activo del navegador.
    */
   getSiteUrl(): string {
-    if (typeof window !== 'undefined' && window.location?.origin) {
+    if (this.isBrowser && typeof window !== 'undefined' && window.location?.origin) {
       const origin = window.location.origin;
       if (origin.includes('localhost') || origin.includes('127.0.0.1') || origin.includes('vercel.app')) {
         return origin;

@@ -1,4 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { SupabaseService } from './supabase.service';
 import { RealtimeSyncService } from './realtime-sync.service';
 
@@ -44,6 +45,8 @@ export const DEFAULT_PROMO_BANNERS: PromoBanner[] = [
 export class BannerService {
   private readonly supabase = inject(SupabaseService);
   private readonly realtimeSync = inject(RealtimeSyncService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly banners = signal<PromoBanner[]>(this.loadFromLocalStorage());
   readonly isLoading = signal<boolean>(false);
@@ -54,7 +57,7 @@ export class BannerService {
   }
 
   private loadFromLocalStorage(): PromoBanner[] {
-    if (typeof window === 'undefined') {
+    if (!this.isBrowser) {
       return [...DEFAULT_PROMO_BANNERS];
     }
     try {
@@ -71,7 +74,7 @@ export class BannerService {
   }
 
   private saveToLocalStorage(list: PromoBanner[]): void {
-    if (typeof window === 'undefined') return;
+    if (!this.isBrowser) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     } catch {}

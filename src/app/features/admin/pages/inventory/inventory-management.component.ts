@@ -4325,6 +4325,7 @@ export class InventoryManagementComponent {
   }
 
   private downloadFile(content: string, filename: string, type: string): void {
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

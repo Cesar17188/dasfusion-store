@@ -1,4 +1,5 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { SupabaseService } from './supabase.service';
 import { ProductSpecification } from '../models/product.model';
 import {
@@ -55,6 +56,8 @@ export class AdminService {
   readonly taxService = inject(TaxService);
   private readonly productService = inject(ProductService);
   readonly realtimeSync = inject(RealtimeSyncService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   // Reactive State Signals
   readonly leads = signal<DbCrmLead[]>([]);
@@ -1274,7 +1277,7 @@ export class AdminService {
   // 4. SALES ORDERS & INVOICING / POS
   // ====================================================================
   private loadLocalOrders(): AdminSalesOrderWithDetails[] {
-    if (typeof window === 'undefined') return [];
+    if (!this.isBrowser) return [];
     try {
       const saved = localStorage.getItem('das_saved_sales_orders');
       if (saved) {
@@ -1285,7 +1288,7 @@ export class AdminService {
   }
 
   private saveLocalOrders(orders: AdminSalesOrderWithDetails[]): void {
-    if (typeof window === 'undefined') return;
+    if (!this.isBrowser) return;
     try {
       localStorage.setItem('das_saved_sales_orders', JSON.stringify(orders));
     } catch {}

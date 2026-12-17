@@ -1,4 +1,5 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID, TransferState, makeStateKey } from '@angular/core';
+import { isPlatformBrowser, isPlatformServer } from '@angular/common';
 import { Product, ProductFilter } from '../models/product.model';
 import { SupabaseService } from './supabase.service';
 import { DbProduct, DbCategory, DbBrand } from '../models/supabase.model';
@@ -7,6 +8,9 @@ import { RealtimeSyncService } from './realtime-sync.service';
 
 const NEW_PROMO_STORAGE_KEY = 'das_new_products_promo_ids_v1';
 const NEW_PROMO_CUSTOMIZED_KEY = 'das_new_products_promo_customized_v1';
+const CATALOG_PRODUCTS_STATE_KEY = makeStateKey<Product[]>('dasfusion_catalog_products');
+const CATALOG_CATEGORIES_STATE_KEY = makeStateKey<DbCategory[]>('dasfusion_catalog_categories');
+const CATALOG_BRANDS_STATE_KEY = makeStateKey<DbBrand[]>('dasfusion_catalog_brands');
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +19,10 @@ export class ProductService {
   private readonly supabaseService = inject(SupabaseService);
   private readonly taxService = inject(TaxService);
   private readonly realtimeSync = inject(RealtimeSyncService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly transferState = inject(TransferState);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly isServer = isPlatformServer(this.platformId);
   private readonly productsSignal = signal<Product[]>([]);
   private readonly categoriesSignal = signal<string[]>([]);
   private readonly brandsSignal = signal<string[]>([]);
@@ -24,6 +32,7 @@ export class ProductService {
   readonly dbBrands = this.rawBrandsSignal.asReadonly();
   readonly isLoading = signal<boolean>(true);
   private isRefreshing = false;
+  private pendingLoadPromise: Promise<void> | null = null;
 
   /**
    * IDs of products selected by the administrator to appear in the
@@ -70,12 +79,81 @@ export class ProductService {
   });
 
   constructor() {
-    this.loadProductsFromDatabase();
+    if (this.isBrowser && this.transferState.hasKey(CATALOG_PRODUCTS_STATE_KEY)) {
+      const hydratedProducts = this.transferState.get(CATALOG_PRODUCTS_STATE_KEY, []);
+      this.transferState.remove(CATALOG_PRODUCTS_STATE_KEY);
+
+      if (this.transferState.hasKey(CATALOG_CATEGORIES_STATE_KEY)) {
+        const cats = this.transferState.get(CATALOG_CATEGORIES_STATE_KEY, []);
+        this.transferState.remove(CATALOG_CATEGORIES_STATE_KEY);
+        this.rawCategoriesSignal.set(cats);
+        this.categoriesSignal.set(cats.map((c) => c.name));
+      }
+      if (this.transferState.hasKey(CATALOG_BRANDS_STATE_KEY)) {
+        const brs = this.transferState.get(CATALOG_BRANDS_STATE_KEY, []);
+        this.transferState.remove(CATALOG_BRANDS_STATE_KEY);
+        this.rawBrandsSignal.set(brs);
+        this.brandsSignal.set(brs.map((b) => b.name));
+      }
+
+      this.productsSignal.set(hydratedProducts);
+      this.isLoading.set(false);
+    } else if (this.isBrowser) {
+      this.loadProductsFromDatabase();
+    }
+
     this.realtimeSync.register('catalog', () => this.loadProductsFromDatabase(true));
   }
 
+  /**
+   * Consulta un producto por slug/ID con soporte de TransferState para SSR.
+   * En el servidor consulta Supabase y serializa el resultado en TransferState;
+   * en el cliente reutiliza los datos transferidos durante la hidratación sin duplicar peticiones.
+   */
+  async fetchProductBySlugForRoute(slug: string): Promise<Product | null> {
+    const productKey = makeStateKey<Product | null>(`dasfusion_product_${slug}`);
+
+    if (this.isBrowser && this.transferState.hasKey(productKey)) {
+      const transferred = this.transferState.get(productKey, null);
+      this.transferState.remove(productKey);
+      if (transferred && !this.getProductById(transferred.id)) {
+        this.productsSignal.update((prev) => [transferred, ...prev]);
+      }
+      return transferred;
+    }
+
+    // Si ya tenemos el catálogo cargado en memoria, evitar petición extra
+    const existing = this.getProductBySlug(slug) || this.getProductById(slug);
+    if (existing) {
+      if (this.isServer) {
+        this.transferState.set(productKey, existing);
+      }
+      return existing;
+    }
+
+    // Cargar catálogo desde Supabase (reutilizando petición en vuelo si existe)
+    await this.loadProductsFromDatabase();
+
+    const found = this.getProductBySlug(slug) || this.getProductById(slug) || null;
+    if (this.isServer) {
+      this.transferState.set(productKey, found);
+    }
+    return found;
+  }
+
   async loadProductsFromDatabase(silent = false): Promise<void> {
+    if (this.pendingLoadPromise) {
+      return this.pendingLoadPromise;
+    }
     if (this.isRefreshing && silent) return;
+
+    this.pendingLoadPromise = this.executeLoadProductsFromDatabase(silent).finally(() => {
+      this.pendingLoadPromise = null;
+    });
+    return this.pendingLoadPromise;
+  }
+
+  private async executeLoadProductsFromDatabase(silent = false): Promise<void> {
     this.isRefreshing = true;
     if (!silent) {
       this.isLoading.set(true);
@@ -209,6 +287,13 @@ export class ProductService {
         // Set strictly the database products, without hardcoded mocks
         this.productsSignal.set(mapped);
 
+        // Guardar en TransferState durante SSR para evitar segunda petición duplicada en el cliente
+        if (this.isServer) {
+          this.transferState.set(CATALOG_PRODUCTS_STATE_KEY, mapped);
+          this.transferState.set(CATALOG_CATEGORIES_STATE_KEY, this.rawCategoriesSignal());
+          this.transferState.set(CATALOG_BRANDS_STATE_KEY, this.rawBrandsSignal());
+        }
+
         // Synchronize "Productos Nuevos" selection from DB variant attributes or localStorage
         const dbExplicitFlags = varData.some(
           (v) => v.attributes?.['is_new_promo'] === true || v.attributes?.['is_new_promo'] === false
@@ -261,7 +346,7 @@ export class ProductService {
   }
 
   private loadNewPromoIdsFromStorage(): string[] {
-    if (typeof window === 'undefined') return [];
+    if (!this.isBrowser) return [];
     try {
       const raw = localStorage.getItem(NEW_PROMO_STORAGE_KEY);
       if (raw) {
@@ -275,7 +360,7 @@ export class ProductService {
   }
 
   private hasCustomNewPromoInStorage(): boolean {
-    if (typeof window === 'undefined') return false;
+    if (!this.isBrowser) return false;
     try {
       return localStorage.getItem(NEW_PROMO_CUSTOMIZED_KEY) === 'true';
     } catch {
@@ -284,7 +369,7 @@ export class ProductService {
   }
 
   private saveNewPromoIdsToStorage(ids: string[], customized = true): void {
-    if (typeof window === 'undefined') return;
+    if (!this.isBrowser) return;
     try {
       localStorage.setItem(NEW_PROMO_STORAGE_KEY, JSON.stringify(ids));
       localStorage.setItem(NEW_PROMO_CUSTOMIZED_KEY, customized ? 'true' : 'false');

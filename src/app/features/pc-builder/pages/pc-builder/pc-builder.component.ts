@@ -1,5 +1,5 @@
-import { Component, inject, computed, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, computed, signal, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { PcBuilderService } from '../../services/pc-builder.service';
 import { BuilderStepperComponent } from '../../components/builder-stepper/builder-stepper.component';
 import { BuilderSummaryComponent } from '../../components/builder-summary/builder-summary.component';
@@ -25,6 +25,8 @@ export class PcBuilderComponent {
   readonly taxService = inject(TaxService);
   private readonly productService = inject(ProductService);
   private readonly seoService = inject(SeoService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly filterCompatibleOnly = signal<boolean>(true);
 
@@ -148,6 +150,7 @@ export class PcBuilderComponent {
   }
 
   scrollToSummary(): void {
+    if (!this.isBrowser) return;
     const summaryEl = document.querySelector('app-builder-summary');
     if (summaryEl) {
       summaryEl.scrollIntoView({ behavior: 'smooth' });

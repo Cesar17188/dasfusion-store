@@ -1,4 +1,5 @@
-import { Injectable, computed, signal, inject } from '@angular/core';
+import { Injectable, computed, signal, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { User, LoginCredentials, RegisterCredentials } from '../models/auth.model';
 import { UserRole } from '../models/supabase.model';
 import { Observable, from } from 'rxjs';
@@ -8,6 +9,8 @@ import { SupabaseService } from './supabase.service';
   providedIn: 'root'
 })
 export class AuthService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly currentUserSignal = signal<User | null>(null);
   private readonly tokenSignal = signal<string | null>(null);
   private readonly isInitializedSignal = signal<boolean>(false);
@@ -28,8 +31,16 @@ export class AuthService {
   private readonly supabaseService = inject(SupabaseService);
 
   constructor() {
-    this.restoreSession();
-    this.initSupabaseAuthListener();
+    if (this.isBrowser) {
+      this.restoreSession();
+      this.initSupabaseAuthListener();
+    } else {
+      // En SSR no hay sesión de usuario en localStorage ni listener activo
+      this.isInitializedSignal.set(true);
+      if (this.initResolve) {
+        this.initResolve();
+      }
+    }
   }
 
   /**
@@ -76,7 +87,7 @@ export class AuthService {
       } else if (event === 'SIGNED_OUT') {
         this.currentUserSignal.set(null);
         this.tokenSignal.set(null);
-        if (typeof window !== 'undefined') {
+        if (this.isBrowser) {
           localStorage.removeItem('das_user');
           localStorage.removeItem('das_token');
         }
@@ -156,7 +167,7 @@ export class AuthService {
       };
 
       this.currentUserSignal.set(user);
-      if (typeof window !== 'undefined') {
+      if (this.isBrowser) {
         localStorage.setItem('das_user', JSON.stringify(user));
       }
       return user;
@@ -178,7 +189,7 @@ export class AuthService {
   }
 
   private restoreSession(): void {
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       const savedUser = localStorage.getItem('das_user');
       const savedToken = localStorage.getItem('das_token');
       if (savedUser) {
@@ -212,7 +223,7 @@ export class AuthService {
         const user = await this.loadUserProfile(data.user.id, data.user.email || credentials.email);
         const token = data.session?.access_token || 'sb_token';
         this.tokenSignal.set(token);
-        if (typeof window !== 'undefined') {
+        if (this.isBrowser) {
           localStorage.setItem('das_user', JSON.stringify(user));
           localStorage.setItem('das_token', token);
         }
@@ -250,7 +261,7 @@ export class AuthService {
 
     this.currentUserSignal.set(mockUser);
     this.tokenSignal.set(mockToken);
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.setItem('das_user', JSON.stringify(mockUser));
       localStorage.setItem('das_token', mockToken);
     }
@@ -285,7 +296,7 @@ export class AuthService {
 
     this.currentUserSignal.set(updated);
     this.tokenSignal.set('admin_active_token');
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.setItem('das_user', JSON.stringify(updated));
       localStorage.setItem('das_token', 'admin_active_token');
     }
@@ -326,7 +337,7 @@ export class AuthService {
     const mockToken = 'mock_jwt_token_dasfusion';
     this.currentUserSignal.set(newUser);
     this.tokenSignal.set(mockToken);
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.setItem('das_user', JSON.stringify(newUser));
       localStorage.setItem('das_token', mockToken);
     }
@@ -337,7 +348,7 @@ export class AuthService {
     this.currentUserSignal.set(null);
     this.tokenSignal.set(null);
     this.supabaseService.auth.signOut().catch(() => {});
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.removeItem('das_user');
       localStorage.removeItem('das_token');
     }

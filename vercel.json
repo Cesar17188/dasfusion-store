@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "dist/DasFusion.Store/browser",
+  "functions": {
+    "api/ssr.mjs": {
+      "includeFiles": "dist/DasFusion.Store/**"
+    }
+  },
   "headers": [
     {
       "source": "/robots.txt",
@@ -26,7 +32,7 @@
     },
     {
       "source": "/((?!api/|sitemap\\.xml|sitemap-main\\.xml|sites\\.xml|robots\\.txt|llms\\.txt|favicon\\.ico).*)",
-      "destination": "/index.html"
+      "destination": "/api/ssr"
     }
   ]
 }

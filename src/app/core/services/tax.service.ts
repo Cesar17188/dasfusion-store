@@ -1,4 +1,5 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { SupabaseService } from './supabase.service';
 import { RealtimeSyncService } from './realtime-sync.service';
 
@@ -30,6 +31,8 @@ export const TAX_PRESETS: TaxPreset[] = [
 export class TaxService {
   private readonly supabase = inject(SupabaseService);
   private readonly realtimeSync = inject(RealtimeSyncService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly STORAGE_RATE_KEY = 'das_tax_rate';
   private readonly STORAGE_REASON_KEY = 'das_tax_reason';
 
@@ -54,7 +57,7 @@ export class TaxService {
   }
 
   private listenToStorageEvents(): void {
-    if (typeof window === 'undefined') return;
+    if (!this.isBrowser) return;
     window.addEventListener('storage', (event: StorageEvent) => {
       if (event.key === this.STORAGE_RATE_KEY && event.newValue !== null) {
         const parsed = parseFloat(event.newValue);
@@ -69,7 +72,7 @@ export class TaxService {
   }
 
   private loadPersistedTaxConfig(): void {
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       const savedRate = localStorage.getItem(this.STORAGE_RATE_KEY);
       const savedReason = localStorage.getItem(this.STORAGE_REASON_KEY);
 
@@ -133,7 +136,7 @@ export class TaxService {
           this.taxRate.set(clamped);
           this.taxReason.set(reason);
 
-          if (typeof window !== 'undefined') {
+          if (this.isBrowser) {
             localStorage.setItem(this.STORAGE_RATE_KEY, clamped.toString());
             localStorage.setItem(this.STORAGE_REASON_KEY, reason);
           }
@@ -155,7 +158,7 @@ export class TaxService {
     const finalReason = reason?.trim() || defaultReason;
     this.taxReason.set(finalReason);
 
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.setItem(this.STORAGE_RATE_KEY, clampedRate.toString());
       localStorage.setItem(this.STORAGE_REASON_KEY, finalReason);
     }

@@ -1,4 +1,5 @@
-import { Injectable, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Injectable, inject, signal, computed, OnDestroy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { SupabaseService } from './supabase.service';
 
@@ -37,6 +38,8 @@ const BROADCAST_CHANNEL_NAME = 'dasfusion_realtime_sync_v1';
 })
 export class RealtimeSyncService implements OnDestroy {
   private readonly supabase = inject(SupabaseService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly connectionStatus = signal<RealtimeConnectionStatus>('connecting');
   readonly lastSyncedAt = signal<Date | null>(null);
@@ -71,7 +74,7 @@ export class RealtimeSyncService implements OnDestroy {
   };
 
   constructor() {
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       this.initBroadcastChannel();
       this.connectRealtimeChannel();
       this.startFallbackPolling();
@@ -258,6 +261,7 @@ export class RealtimeSyncService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (!this.isBrowser) return;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     if (this.fallbackPollTimer) clearInterval(this.fallbackPollTimer);
     this.debounceTimers.forEach((t) => clearTimeout(t));
@@ -273,9 +277,7 @@ export class RealtimeSyncService implements OnDestroy {
         this.broadcastChannel.close();
       } catch {}
     }
-    if (typeof window !== 'undefined') {
-      document.removeEventListener('visibilitychange', this.handleVisibilityChange);
-      window.removeEventListener('online', this.handleOnline);
-    }
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    window.removeEventListener('online', this.handleOnline);
   }
 }
