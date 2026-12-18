@@ -19,12 +19,18 @@ export class SupabaseService {
       this.cleanExpiredLocalSession();
     }
 
+    // En Node.js (Vercel SSR) permite usar variables de entorno SUPABASE_URL / SUPABASE_ANON_KEY
+    // con fallback a environment.ts sin depender jamás de `window`.
+    const serverEnv = !this.isBrowser && typeof process !== 'undefined' ? process.env : undefined;
+    const supabaseUrl = serverEnv?.['SUPABASE_URL'] || environment.supabaseUrl;
+    const supabaseAnonKey = serverEnv?.['SUPABASE_ANON_KEY'] || environment.supabaseAnonKey;
+
     // Cliente principal de autenticación y operaciones de usuario/admin.
     // En SSR (Node.js) desactivamos persistSession, autoRefreshToken y detectSessionInUrl
     // para evitar accesos a localStorage/window en el servidor.
     this.supabase = createClient<Database>(
-      environment.supabaseUrl,
-      environment.supabaseAnonKey,
+      supabaseUrl,
+      supabaseAnonKey,
       {
         auth: {
           persistSession: this.isBrowser,
@@ -37,10 +43,10 @@ export class SupabaseService {
     // Cliente público para lecturas de catálogo (productos, categorías, marcas) usando anonKey directo
     // sin instanciar un segundo GoTrueClient ni depender del estado de sesión en localStorage
     this.publicSupabase = createClient<Database>(
-      environment.supabaseUrl,
-      environment.supabaseAnonKey,
+      supabaseUrl,
+      supabaseAnonKey,
       {
-        accessToken: async () => environment.supabaseAnonKey,
+        accessToken: async () => supabaseAnonKey,
         auth: {
           persistSession: false,
           autoRefreshToken: false,

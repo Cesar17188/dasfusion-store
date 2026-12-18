@@ -10,6 +10,8 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+app.set('trust proxy', true);
+
 const angularApp = new AngularNodeAppEngine({
   allowedHosts: [
     'store.dasfusion.ec',
@@ -18,7 +20,32 @@ const angularApp = new AngularNodeAppEngine({
     '*.vercel.app',
     'localhost',
     '127.0.0.1'
-  ]
+  ],
+  // Vercel envía x-forwarded-host, x-forwarded-proto y x-forwarded-port (443).
+  // Sin trustProxyHeaders: true, Angular 21 rechaza x-forwarded-port y hace fallback a CSR vacío.
+  trustProxyHeaders: true
+});
+
+/**
+ * Restaura la ruta real solicitada cuando Vercel reescribe /catalog/:slug -> /api/index?__ssrPath=/catalog/:slug
+ */
+app.use((req, _res, next) => {
+  try {
+    const rawUrl = req.originalUrl || req.url || '/';
+    const parsed = new URL(rawUrl, 'http://localhost');
+    const ssrPath = parsed.searchParams.get('__ssrPath');
+    if (ssrPath) {
+      parsed.searchParams.delete('__ssrPath');
+      const normalizedPath = ssrPath.startsWith('/') ? ssrPath : `/${ssrPath}`;
+      const remainingQuery = parsed.searchParams.toString();
+      const restoredUrl = remainingQuery ? `${normalizedPath}?${remainingQuery}` : normalizedPath;
+      req.url = restoredUrl;
+      req.originalUrl = restoredUrl;
+    }
+  } catch {
+    // Continuar con req.url original
+  }
+  next();
 });
 
 /**
@@ -56,7 +83,7 @@ if (isMainModule(import.meta.url)) {
 }
 
 /**
- * Request handler utilizado por Angular CLI dev-server y Vercel Serverless Functions
+ * Request handler compatible con Angular CLI dev-server y Vercel Serverless Functions
  */
 export const reqHandler = createNodeRequestHandler(app);
-export default app;
+export default reqHandler;
