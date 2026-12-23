@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { Product } from '../models/product.model';
+import { Product, getOrderedSpecEntries } from '../models/product.model';
 import { PAYMENT_WHATSAPP_PHONE } from '../constants/bank-accounts.constant';
 
 export interface SeoConfig {
@@ -291,10 +291,10 @@ export class SeoService {
     });
 
     const additionalProperties = (product.specifications || []).flatMap((group) =>
-      Object.entries(group.specs || {}).map(([key, val]) => ({
+      getOrderedSpecEntries(group).map(({ key, value }) => ({
         '@type': 'PropertyValue',
         name: key,
-        value: String(val)
+        value: String(value)
       }))
     );
 

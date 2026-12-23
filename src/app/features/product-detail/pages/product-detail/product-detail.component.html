@@ -348,7 +348,7 @@
               <div>
                 <h4 class="text-label-md text-outline mb-3">{{ specCat.category }}</h4>
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs">
-                  @for (item of specCat.specs | keyvalue; track item.key) {
+                  @for (item of getOrderedSpecs(specCat); track item.key) {
                     <div
                       itemprop="additionalProperty"
                       itemscope
@@ -368,10 +368,7 @@
             <p itemprop="description" class="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-3xl">
               {{ prod.description }}
             </p>
-            <div class="p-3.5 rounded-xl bg-surface-container-lowest/80 border border-outline-variant/30 space-y-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-primary block">
-                Resumen Semántico del Producto (Sujeto → Predicado → Objeto)
-              </span>
+            <div class="p-3.5 rounded-xl bg-surface-container-lowest/80 border border-outline-variant/30">
               <ul class="space-y-1 text-xs text-outline">
                 @for (triple of productSemanticTriples(); track triple.predicate) {
                   <li>

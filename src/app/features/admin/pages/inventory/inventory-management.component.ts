@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx';
 import { AdminService, AdminProductWithVariants } from '../../../../core/services/admin.service';
 import { ProductService } from '../../../../core/services/product.service';
 import { DbProductVariant, DbCategory, DbBrand } from '../../../../core/models/supabase.model';
-import { ProductSpecification } from '../../../../core/models/product.model';
+import { ProductSpecification, getOrderedSpecEntries } from '../../../../core/models/product.model';
 import { AdminPaginationComponent } from '../../../../shared/components/admin-pagination/admin-pagination.component';
 
 export interface SpecGroupItem {
@@ -1118,6 +1118,9 @@ export interface ParsedImportItem {
                       <!-- Group Header -->
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
+                          <span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30 text-[10px] font-mono font-bold shrink-0">
+                            #{{ gIdx + 1 }}
+                          </span>
                           <span class="text-xs font-bold text-primary whitespace-nowrap">📁 Sección:</span>
                           <input
                             type="text"
@@ -1127,20 +1130,42 @@ export interface ParsedImportItem {
                             class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/40 focus:outline-none text-xs font-bold text-on-surface placeholder:text-outline/50 transition"
                           />
                         </div>
-                        <button
-                          type="button"
-                          (click)="removeNewProdSpecGroup(gIdx)"
-                          class="p-1.5 rounded-lg hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer"
-                          title="Eliminar sección completa"
-                        >
-                          🗑️
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            (click)="moveNewProdSpecGroup(gIdx, 'up')"
+                            [disabled]="gIdx === 0"
+                            class="h-7 w-7 rounded-lg bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                            title="Subir sección"
+                            aria-label="Subir sección"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            (click)="moveNewProdSpecGroup(gIdx, 'down')"
+                            [disabled]="gIdx === newProdSpecGroups().length - 1"
+                            class="h-7 w-7 rounded-lg bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                            title="Bajar sección"
+                            aria-label="Bajar sección"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            (click)="removeNewProdSpecGroup(gIdx)"
+                            class="h-7 w-7 rounded-lg hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer flex items-center justify-center"
+                            title="Eliminar sección completa"
+                          >
+                            🗑️
+                          </button>
+                        </div>
                       </div>
 
                       <!-- Key-Value Items Rows -->
                       <div class="space-y-2 pl-2 sm:pl-3 border-l-2 border-outline-variant/40">
                         @for (item of group.items; track $index; let iIdx = $index) {
-                          <div class="grid grid-cols-[minmax(120px,2fr)_auto_minmax(160px,3fr)_auto] items-center gap-2">
+                          <div class="grid grid-cols-[minmax(110px,2fr)_auto_minmax(130px,3fr)_auto] items-center gap-1.5 sm:gap-2">
                             <input
                               type="text"
                               [(ngModel)]="item.key"
@@ -1156,14 +1181,36 @@ export interface ParsedImportItem {
                               placeholder="Valor (ej. 2TB, 7450 MB/s, 16GB)"
                               class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/40 focus:outline-none text-xs font-mono text-on-surface placeholder:text-outline/50 transition"
                             />
-                            <button
-                              type="button"
-                              (click)="removeNewProdSpecItem(gIdx, iIdx)"
-                              class="p-1.5 rounded-lg hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer flex items-center justify-center"
-                              title="Eliminar atributo"
-                            >
-                              ✕
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                (click)="moveNewProdSpecItem(gIdx, iIdx, 'up')"
+                                [disabled]="iIdx === 0"
+                                class="h-7 w-6 rounded-md bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-[11px] font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                                title="Subir característica"
+                                aria-label="Subir característica"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                (click)="moveNewProdSpecItem(gIdx, iIdx, 'down')"
+                                [disabled]="iIdx === group.items.length - 1"
+                                class="h-7 w-6 rounded-md bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-[11px] font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                                title="Bajar característica"
+                                aria-label="Bajar característica"
+                              >
+                                ↓
+                              </button>
+                              <button
+                                type="button"
+                                (click)="removeNewProdSpecItem(gIdx, iIdx)"
+                                class="h-7 w-6 rounded-md hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer flex items-center justify-center"
+                                title="Eliminar atributo"
+                              >
+                                ✕
+                              </button>
+                            </div>
                           </div>
                         }
 
@@ -1928,6 +1975,9 @@ export interface ParsedImportItem {
                       <!-- Group Header -->
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-1 min-w-0">
+                          <span class="px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30 text-[10px] font-mono font-bold shrink-0">
+                            #{{ gIdx + 1 }}
+                          </span>
                           <span class="text-xs font-bold text-primary whitespace-nowrap">📁 Sección:</span>
                           <input
                             type="text"
@@ -1937,20 +1987,42 @@ export interface ParsedImportItem {
                             class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/40 focus:outline-none text-xs font-bold text-on-surface placeholder:text-outline/50 transition"
                           />
                         </div>
-                        <button
-                          type="button"
-                          (click)="removeEditProdSpecGroup(gIdx)"
-                          class="p-1.5 rounded-lg hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer"
-                          title="Eliminar sección completa"
-                        >
-                          🗑️
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            (click)="moveEditProdSpecGroup(gIdx, 'up')"
+                            [disabled]="gIdx === 0"
+                            class="h-7 w-7 rounded-lg bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                            title="Subir sección"
+                            aria-label="Subir sección"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            (click)="moveEditProdSpecGroup(gIdx, 'down')"
+                            [disabled]="gIdx === editProdSpecGroups().length - 1"
+                            class="h-7 w-7 rounded-lg bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                            title="Bajar sección"
+                            aria-label="Bajar sección"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            (click)="removeEditProdSpecGroup(gIdx)"
+                            class="h-7 w-7 rounded-lg hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer flex items-center justify-center"
+                            title="Eliminar sección completa"
+                          >
+                            🗑️
+                          </button>
+                        </div>
                       </div>
 
                       <!-- Key-Value Items Rows -->
                       <div class="space-y-2 pl-2 sm:pl-3 border-l-2 border-outline-variant/40">
                         @for (item of group.items; track $index; let iIdx = $index) {
-                          <div class="grid grid-cols-[minmax(120px,2fr)_auto_minmax(160px,3fr)_auto] items-center gap-2">
+                          <div class="grid grid-cols-[minmax(110px,2fr)_auto_minmax(130px,3fr)_auto] items-center gap-1.5 sm:gap-2">
                             <input
                               type="text"
                               [(ngModel)]="item.key"
@@ -1966,14 +2038,36 @@ export interface ParsedImportItem {
                               placeholder="Valor (ej. 2TB, 7450 MB/s, 16GB)"
                               class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/40 focus:outline-none text-xs font-mono text-on-surface placeholder:text-outline/50 transition"
                             />
-                            <button
-                              type="button"
-                              (click)="removeEditProdSpecItem(gIdx, iIdx)"
-                              class="p-1.5 rounded-lg hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer flex items-center justify-center"
-                              title="Eliminar atributo"
-                            >
-                              ✕
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                (click)="moveEditProdSpecItem(gIdx, iIdx, 'up')"
+                                [disabled]="iIdx === 0"
+                                class="h-7 w-6 rounded-md bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-[11px] font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                                title="Subir característica"
+                                aria-label="Subir característica"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                (click)="moveEditProdSpecItem(gIdx, iIdx, 'down')"
+                                [disabled]="iIdx === group.items.length - 1"
+                                class="h-7 w-6 rounded-md bg-surface-container-high hover:bg-primary/20 hover:text-primary border border-outline-variant/40 text-on-surface-variant text-[11px] font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center"
+                                title="Bajar característica"
+                                aria-label="Bajar característica"
+                              >
+                                ↓
+                              </button>
+                              <button
+                                type="button"
+                                (click)="removeEditProdSpecItem(gIdx, iIdx)"
+                                class="h-7 w-6 rounded-md hover:bg-rose-950/40 text-outline hover:text-rose-400 text-xs transition cursor-pointer flex items-center justify-center"
+                                title="Eliminar atributo"
+                              >
+                                ✕
+                              </button>
+                            </div>
                           </div>
                         }
 
@@ -3946,21 +4040,27 @@ export class InventoryManagementComponent {
       .filter((g) => g.category.trim() !== '')
       .map((g) => {
         const specs: Record<string, string> = {};
+        const order: string[] = [];
         g.items.forEach((it) => {
-          if (it.key.trim() && it.value.trim()) {
-            specs[it.key.trim()] = it.value.trim();
+          const k = it.key.trim();
+          const v = it.value.trim();
+          if (k && v) {
+            if (!Object.prototype.hasOwnProperty.call(specs, k)) {
+              order.push(k);
+            }
+            specs[k] = v;
           }
         });
-        return { category: g.category.trim(), specs };
+        return { category: g.category.trim(), specs, order };
       })
-      .filter((g) => Object.keys(g.specs).length > 0);
+      .filter((g) => g.order.length > 0);
   }
 
   deserializeProductSpecs(specs?: ProductSpecification[]): SpecGroup[] {
     if (!specs || specs.length === 0) return [];
     return specs.map((s) => ({
       category: s.category,
-      items: Object.entries(s.specs || {}).map(([key, value]) => ({ key, value }))
+      items: getOrderedSpecEntries(s).map(({ key, value }) => ({ key, value }))
     }));
   }
 
@@ -4090,6 +4190,10 @@ export class InventoryManagementComponent {
     this.newProdSpecGroups.update((groups) => groups.filter((_, i) => i !== index));
   }
 
+  moveNewProdSpecGroup(index: number, direction: 'up' | 'down'): void {
+    this.newProdSpecGroups.update((groups) => this.reorderArray(groups, index, direction));
+  }
+
   addNewProdSpecItem(groupIndex: number): void {
     this.newProdSpecGroups.update((groups) => {
       const copy = [...groups];
@@ -4112,6 +4216,18 @@ export class InventoryManagementComponent {
     });
   }
 
+  moveNewProdSpecItem(groupIndex: number, itemIndex: number, direction: 'up' | 'down'): void {
+    this.newProdSpecGroups.update((groups) => {
+      if (!groups[groupIndex]) return groups;
+      const copy = [...groups];
+      copy[groupIndex] = {
+        ...copy[groupIndex],
+        items: this.reorderArray(copy[groupIndex].items, itemIndex, direction)
+      };
+      return copy;
+    });
+  }
+
   applyNewProdSpecTemplate(): void {
     const catId = this.newProdCategoryId() || this.newProdForm.category_id;
     const template = this.getSuggestedSpecsForCategory(catId);
@@ -4128,6 +4244,10 @@ export class InventoryManagementComponent {
 
   removeEditProdSpecGroup(index: number): void {
     this.editProdSpecGroups.update((groups) => groups.filter((_, i) => i !== index));
+  }
+
+  moveEditProdSpecGroup(index: number, direction: 'up' | 'down'): void {
+    this.editProdSpecGroups.update((groups) => this.reorderArray(groups, index, direction));
   }
 
   addEditProdSpecItem(groupIndex: number): void {
@@ -4152,10 +4272,34 @@ export class InventoryManagementComponent {
     });
   }
 
+  moveEditProdSpecItem(groupIndex: number, itemIndex: number, direction: 'up' | 'down'): void {
+    this.editProdSpecGroups.update((groups) => {
+      if (!groups[groupIndex]) return groups;
+      const copy = [...groups];
+      copy[groupIndex] = {
+        ...copy[groupIndex],
+        items: this.reorderArray(copy[groupIndex].items, itemIndex, direction)
+      };
+      return copy;
+    });
+  }
+
   applyEditProdSpecTemplate(): void {
     const catId = this.editProdCategoryId() || this.editProdForm.category_id;
     const template = this.getSuggestedSpecsForCategory(catId);
     this.editProdSpecGroups.set(JSON.parse(JSON.stringify(template)));
+  }
+
+  private reorderArray<T>(list: T[], index: number, direction: 'up' | 'down'): T[] {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (index < 0 || index >= list.length || targetIndex < 0 || targetIndex >= list.length) {
+      return list;
+    }
+    const copy = [...list];
+    const temp = copy[index];
+    copy[index] = copy[targetIndex];
+    copy[targetIndex] = temp;
+    return copy;
   }
 
   // =========================================================================
@@ -4612,7 +4756,8 @@ export class InventoryManagementComponent {
     skuSectionMap.forEach((sections, sku) => {
       const list: ProductSpecification[] = [];
       sections.forEach((specs, category) => {
-        list.push({ category, specs });
+        const order = Object.keys(specs);
+        list.push({ category, specs, order });
       });
       if (list.length > 0) {
         result.set(sku, list);
@@ -4705,8 +4850,9 @@ export class InventoryManagementComponent {
 
     const result: ProductSpecification[] = [];
     sections.forEach((specs, category) => {
-      if (Object.keys(specs).length > 0) {
-        result.push({ category, specs });
+      const order = Object.keys(specs);
+      if (order.length > 0) {
+        result.push({ category, specs, order });
       }
     });
     return result;
@@ -4715,26 +4861,31 @@ export class InventoryManagementComponent {
   private mergeSpecifications(
     ...lists: Array<ProductSpecification[] | undefined>
   ): ProductSpecification[] {
-    const merged = new Map<string, Record<string, string>>();
+    const merged = new Map<string, { specs: Record<string, string>; order: string[] }>();
     for (const list of lists) {
       if (!list) continue;
       for (const group of list) {
         const cat = (group.category || 'Especificaciones Técnicas').trim();
-        const existing = merged.get(cat) || {};
-        for (const [k, v] of Object.entries(group.specs || {})) {
-          if (k.trim() && String(v).trim()) {
-            existing[k.trim()] = String(v).trim();
+        const existing = merged.get(cat) || { specs: {}, order: [] };
+        for (const { key, value } of getOrderedSpecEntries(group)) {
+          const cleanK = key.trim();
+          const cleanV = String(value).trim();
+          if (cleanK && cleanV) {
+            if (!Object.prototype.hasOwnProperty.call(existing.specs, cleanK)) {
+              existing.order.push(cleanK);
+            }
+            existing.specs[cleanK] = cleanV;
           }
         }
-        if (Object.keys(existing).length > 0) {
+        if (existing.order.length > 0) {
           merged.set(cat, existing);
         }
       }
     }
 
     const result: ProductSpecification[] = [];
-    merged.forEach((specs, category) => {
-      result.push({ category, specs });
+    merged.forEach(({ specs, order }, category) => {
+      result.push({ category, specs, order });
     });
     return result;
   }

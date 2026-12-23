@@ -30,6 +30,38 @@ export interface ProductBundle {
 export interface ProductSpecification {
   category: string;
   specs: Record<string, string>;
+  /**
+   * Orden explícito de las características dentro de la sección.
+   * Se guarda como arreglo porque PostgreSQL JSONB no garantiza el orden de claves en objetos.
+   */
+  order?: string[];
+}
+
+export function getOrderedSpecEntries(
+  spec?: ProductSpecification | null
+): Array<{ key: string; value: string }> {
+  if (!spec || !spec.specs) return [];
+  const specsObj = spec.specs;
+  const entries: Array<{ key: string; value: string }> = [];
+  const seen = new Set<string>();
+
+  if (Array.isArray(spec.order)) {
+    for (const key of spec.order) {
+      if (Object.prototype.hasOwnProperty.call(specsObj, key) && !seen.has(key)) {
+        seen.add(key);
+        entries.push({ key, value: specsObj[key] });
+      }
+    }
+  }
+
+  for (const [key, value] of Object.entries(specsObj)) {
+    if (!seen.has(key)) {
+      seen.add(key);
+      entries.push({ key, value });
+    }
+  }
+
+  return entries;
 }
 
 export interface Product {

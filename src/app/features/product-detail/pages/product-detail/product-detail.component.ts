@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, effect, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Product, ProductBundle, ProductVariant } from '../../../../core/models/product.model';
+import { Product, ProductBundle, ProductSpecification, ProductVariant, getOrderedSpecEntries } from '../../../../core/models/product.model';
 import { ProductService } from '../../../../core/services/product.service';
 import { CartService } from '../../../../core/services/cart.service';
 import { TaxService } from '../../../../core/services/tax.service';
@@ -268,5 +268,9 @@ export class ProductDetailComponent implements OnInit {
 
   closeStockLimitDialog(): void {
     this.showStockLimitDialog.set(false);
+  }
+
+  getOrderedSpecs(spec: ProductSpecification): Array<{ key: string; value: string }> {
+    return getOrderedSpecEntries(spec);
   }
 }
