@@ -105,6 +105,14 @@ export class ProductDetailComponent implements OnInit {
   private touchEndX = 0;
 
   constructor() {
+    // Inicializar sincrónicamente con el producto resuelto por productResolver antes del primer render SSR
+    const initialSlug = this.route.snapshot.paramMap.get('slug');
+    const initialProduct = (this.route.snapshot.data['product'] as Product | null | undefined) ?? null;
+    this.currentSlug.set(initialSlug);
+    if (initialProduct) {
+      this.applyResolvedProduct(initialProduct, initialSlug);
+    }
+
     // Mantiene el detalle del producto actualizado en tiempo real cuando cambian precios, stock o datos en Supabase
     effect(() => {
       const slug = this.currentSlug();

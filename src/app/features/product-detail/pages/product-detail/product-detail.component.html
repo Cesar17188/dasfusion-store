@@ -172,17 +172,19 @@
             <span class="text-2xl sm:text-4xl font-black text-on-surface font-mono">
               {{ currentDisplayPriceWithTax() | currencyFormat }}
             </span>
-            <span
-              class="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded border uppercase tracking-wider"
-              [class.text-emerald-400]="!taxService.isSpecialRate()"
-              [class.bg-emerald-500/10]="!taxService.isSpecialRate()"
-              [class.border-emerald-500/20]="!taxService.isSpecialRate()"
-              [class.text-amber-300]="taxService.isSpecialRate()"
-              [class.bg-amber-500/10]="taxService.isSpecialRate()"
-              [class.border-amber-500/30]="taxService.isSpecialRate()"
-            >
-              {{ taxService.taxPercentage() === 0 ? 'IVA 0% Exonerado' : ('Inc. IVA (' + taxService.taxPercentage() + '%)') }}
-            </span>
+            @if (taxService.taxPercentage() > 0) {
+              <span
+                class="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded border uppercase tracking-wider"
+                [class.text-emerald-400]="!taxService.isSpecialRate()"
+                [class.bg-emerald-500/10]="!taxService.isSpecialRate()"
+                [class.border-emerald-500/20]="!taxService.isSpecialRate()"
+                [class.text-amber-300]="taxService.isSpecialRate()"
+                [class.bg-amber-500/10]="taxService.isSpecialRate()"
+                [class.border-amber-500/30]="taxService.isSpecialRate()"
+              >
+                Inc. IVA ({{ taxService.taxPercentage() }}%)
+              </span>
+            }
             @if (hasDiscount() && currentComparePriceWithTax()) {
               <span class="text-xs sm:text-sm text-outline line-through">
                 {{ currentComparePriceWithTax() | currencyFormat }}
@@ -194,13 +196,11 @@
               }
             }
           </div>
-          <div class="text-xs text-outline mt-1">
-            @if (taxService.taxPercentage() === 0) {
-              Tarifa activa: <span class="font-semibold text-amber-300">0% IVA ({{ taxService.taxReason() }})</span>
-            } @else {
+          @if (taxService.taxPercentage() > 0) {
+            <div class="text-xs text-outline mt-1">
               Precio neto (sin IVA): <span class="font-mono text-on-surface-variant font-medium">{{ currentDisplayPrice() | currencyFormat }}</span>
-            }
-          </div>
+            </div>
+          }
 
           <!-- Stock availability indicator -->
           <div class="flex items-center gap-2 mt-2 text-xs">
@@ -397,13 +397,15 @@
             <span class="text-lg font-black text-on-surface font-mono">
               {{ (currentDisplayPriceWithTax() * quantity()) | currencyFormat }}
             </span>
-            <span
-              class="text-[10px] font-bold"
-              [class.text-emerald-400]="!taxService.isSpecialRate()"
-              [class.text-amber-300]="taxService.isSpecialRate()"
-            >
-              {{ taxService.taxPercentage() === 0 ? 'IVA 0% Exonerado' : ('IVA ' + taxService.taxPercentage() + '% incl.') }}
-            </span>
+            @if (taxService.taxPercentage() > 0) {
+              <span
+                class="text-[10px] font-bold"
+                [class.text-emerald-400]="!taxService.isSpecialRate()"
+                [class.text-amber-300]="taxService.isSpecialRate()"
+              >
+                IVA {{ taxService.taxPercentage() }}% incl.
+              </span>
+            }
           </div>
         </div>
 

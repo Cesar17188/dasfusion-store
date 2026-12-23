@@ -20,38 +20,51 @@ export class SupabaseService {
     }
 
     // En Node.js (Vercel SSR) permite usar variables de entorno SUPABASE_URL / SUPABASE_ANON_KEY
-    // con fallback a environment.ts sin depender jamás de `window`.
+    // con fallback a environment.ts sin depender jamás de `window` ni `localStorage`.
     const serverEnv = !this.isBrowser && typeof process !== 'undefined' ? process.env : undefined;
     const supabaseUrl = serverEnv?.['SUPABASE_URL'] || environment.supabaseUrl;
     const supabaseAnonKey = serverEnv?.['SUPABASE_ANON_KEY'] || environment.supabaseAnonKey;
 
-    // Cliente principal de autenticación y operaciones de usuario/admin.
-    // En SSR (Node.js) desactivamos persistSession, autoRefreshToken y detectSessionInUrl
-    // para evitar accesos a localStorage/window en el servidor.
+    if (!this.isBrowser) {
+      // En SSR (Node.js): un único cliente anónimo completamente stateless, sin GoTrue/localStorage
+      const serverClient = createClient<Database>(supabaseUrl, supabaseAnonKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        },
+        global: {
+          headers: {
+            apikey: supabaseAnonKey,
+            Authorization: `Bearer ${supabaseAnonKey}`
+          }
+        }
+      });
+      this.supabase = serverClient;
+      this.publicSupabase = serverClient;
+      return;
+    }
+
+    // Cliente principal de autenticación y operaciones de usuario/admin en navegador
     this.supabase = createClient<Database>(
       supabaseUrl,
       supabaseAnonKey,
       {
         auth: {
-          persistSession: this.isBrowser,
-          autoRefreshToken: this.isBrowser,
-          detectSessionInUrl: this.isBrowser
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
         }
       }
     );
 
-    // Cliente público para lecturas de catálogo (productos, categorías, marcas) usando anonKey directo
+    // Cliente público en navegador para lecturas de catálogo usando anonKey directo
     // sin instanciar un segundo GoTrueClient ni depender del estado de sesión en localStorage
     this.publicSupabase = createClient<Database>(
       supabaseUrl,
       supabaseAnonKey,
       {
-        accessToken: async () => supabaseAnonKey,
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false
-        }
+        accessToken: async () => supabaseAnonKey
       }
     );
   }

@@ -12,6 +12,114 @@ const CATALOG_PRODUCTS_STATE_KEY = makeStateKey<Product[]>('dasfusion_catalog_pr
 const CATALOG_CATEGORIES_STATE_KEY = makeStateKey<DbCategory[]>('dasfusion_catalog_categories');
 const CATALOG_BRANDS_STATE_KEY = makeStateKey<DbBrand[]>('dasfusion_catalog_brands');
 
+export interface SearchBrandResult {
+  id: string;
+  name: string;
+  slug: string;
+  productCount: number;
+  categories: string[];
+  initials: string;
+  score: number;
+}
+
+export interface SearchCategoryResult {
+  name: string;
+  productCount: number;
+  score: number;
+}
+
+export interface CatalogSearchResults {
+  brands: SearchBrandResult[];
+  categories: SearchCategoryResult[];
+  products: Product[];
+  totalProducts: number;
+}
+
+interface IndexedProduct {
+  product: Product;
+  nameNorm: string;
+  compactName: string;
+  brandNorm: string;
+  categoryNorm: string;
+  skusNorm: string;
+  skusCompact: string;
+  variantNamesNorm: string;
+  tagsNorm: string;
+  specsNorm: string;
+  descNorm: string;
+  allWords: string[];
+}
+
+interface IndexedBrand {
+  id: string;
+  name: string;
+  slug: string;
+  nameNorm: string;
+  compactName: string;
+  categories: string[];
+  categoriesNorm: string;
+  productCount: number;
+  initials: string;
+}
+
+function normalizeSearchText(value: string): string {
+  return (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeCompactText(value: string): string {
+  return normalizeSearchText(value).replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Verifica si dos palabras difieren en como máximo 1 edición (inserción, eliminación,
+ * sustitución o transposición adyacente) para tolerar errores de tipeo en búsquedas.
+ */
+function isWithinOneEdit(a: string, b: string): boolean {
+  const lenA = a.length;
+  const lenB = b.length;
+  if (Math.abs(lenA - lenB) > 1) return false;
+  if (a === b) return true;
+
+  if (lenA === lenB) {
+    let diffs = 0;
+    for (let i = 0; i < lenA; i++) {
+      if (a[i] !== b[i]) {
+        // Transposición adyacente (ej: "ryzne" vs "ryzen")
+        if (i + 1 < lenA && a[i] === b[i + 1] && a[i + 1] === b[i]) {
+          diffs++;
+          i++;
+        } else {
+          diffs++;
+        }
+        if (diffs > 1) return false;
+      }
+    }
+    return diffs === 1;
+  }
+
+  const shorter = lenA < lenB ? a : b;
+  const longer = lenA < lenB ? b : a;
+  let i = 0;
+  let j = 0;
+  let skipped = false;
+  while (i < shorter.length && j < longer.length) {
+    if (shorter[i] === longer[j]) {
+      i++;
+      j++;
+    } else {
+      if (skipped) return false;
+      skipped = true;
+      j++;
+    }
+  }
+  return true;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -31,6 +139,7 @@ export class ProductService {
   readonly dbCategories = this.rawCategoriesSignal.asReadonly();
   readonly dbBrands = this.rawBrandsSignal.asReadonly();
   readonly isLoading = signal<boolean>(true);
+  readonly lastLoadError = signal<string | null>(null);
   private isRefreshing = false;
   private pendingLoadPromise: Promise<void> | null = null;
 
@@ -76,6 +185,149 @@ export class ProductService {
     const fromProducts = this.products().map((p) => p.brand);
     const fromDb = this.brandsSignal();
     return Array.from(new Set([...fromDb, ...fromProducts])).filter(Boolean).sort();
+  });
+
+  /**
+   * Índice precomputado de productos activos para búsquedas instantáneas por nombre,
+   * marca, categoría, SKU, variantes, etiquetas y ficha técnica.
+   */
+  private readonly indexedProducts = computed<IndexedProduct[]>(() => {
+    return this.products().map((product) => {
+      const nameNorm = normalizeSearchText(product.name);
+      const compactName = normalizeCompactText(product.name);
+      const brandNorm = normalizeSearchText(product.brand);
+      const categoryNorm = normalizeSearchText(
+        `${product.category || ''} ${product.subCategory || ''}`
+      );
+      const skus = (product.variants || []).map((v) => v.sku || '').filter(Boolean);
+      const skusNorm = normalizeSearchText(skus.join(' '));
+      const skusCompact = normalizeCompactText(skus.join(' '));
+      const variantNamesNorm = normalizeSearchText(
+        (product.variants || []).map((v) => v.name || '').join(' ')
+      );
+      const tagsNorm = normalizeSearchText((product.tags || []).join(' '));
+      const specsText = (product.specifications || [])
+        .flatMap((g) => [
+          g.category || '',
+          ...Object.entries(g.specs || {}).flatMap(([k, v]) => [k, String(v ?? '')])
+        ])
+        .join(' ');
+      const specsNorm = normalizeSearchText(specsText);
+      const descNorm = normalizeSearchText(
+        `${product.shortDescription || ''} ${product.description || ''}`
+      );
+      const allWords = Array.from(
+        new Set(
+          `${nameNorm} ${brandNorm} ${categoryNorm} ${skusNorm} ${variantNamesNorm} ${tagsNorm}`
+            .split(/[^a-z0-9]+/)
+            .filter((w) => w.length >= 3)
+        )
+      );
+
+      return {
+        product,
+        nameNorm,
+        compactName,
+        brandNorm,
+        categoryNorm,
+        skusNorm,
+        skusCompact,
+        variantNamesNorm,
+        tagsNorm,
+        specsNorm,
+        descNorm,
+        allWords
+      };
+    });
+  });
+
+  /**
+   * Índice precomputado de marcas registradas en la BD y presentes en productos activos,
+   * con conteo de productos y categorías asociadas.
+   */
+  private readonly indexedBrands = computed<IndexedBrand[]>(() => {
+    const dbBrands = this.rawBrandsSignal();
+    const dbCategories = this.rawCategoriesSignal();
+    const products = this.products();
+
+    const map = new Map<
+      string,
+      { id: string; name: string; slug: string; categoryNames: Set<string>; productCount: number }
+    >();
+
+    for (const b of dbBrands) {
+      const cleanName = (b.name || '').trim();
+      const key = normalizeSearchText(cleanName);
+      if (!key) continue;
+
+      const catIds =
+        Array.isArray(b.category_ids) && b.category_ids.length > 0
+          ? b.category_ids
+          : b.category_id
+            ? [b.category_id]
+            : [];
+      const catNames = new Set<string>();
+      for (const cid of catIds) {
+        const found = dbCategories.find((c) => c.id === cid);
+        if (found?.name) catNames.add(found.name);
+      }
+
+      map.set(key, {
+        id: b.id,
+        name: cleanName,
+        slug: b.slug || key.replace(/[^a-z0-9]+/g, '-'),
+        categoryNames: catNames,
+        productCount: 0
+      });
+    }
+
+    for (const p of products) {
+      const cleanBrand = (p.brand || '').trim();
+      const key = normalizeSearchText(cleanBrand);
+      if (!key || key === 'generico') continue;
+
+      const existing = map.get(key);
+      if (existing) {
+        existing.productCount += 1;
+        if (p.category) existing.categoryNames.add(p.category);
+      } else {
+        const catNames = new Set<string>();
+        if (p.category) catNames.add(p.category);
+        map.set(key, {
+          id: `prod-brand-${key}`,
+          name: cleanBrand,
+          slug: key.replace(/[^a-z0-9]+/g, '-'),
+          categoryNames: catNames,
+          productCount: 1
+        });
+      }
+    }
+
+    const result: IndexedBrand[] = [];
+    map.forEach((entry) => {
+      const words = entry.name.split(/\s+/).filter(Boolean);
+      const initials =
+        words.length >= 2
+          ? (words[0][0] + words[1][0]).toUpperCase()
+          : entry.name.slice(0, 2).toUpperCase();
+      const categories = Array.from(entry.categoryNames).sort((a, b) => a.localeCompare(b, 'es'));
+
+      result.push({
+        id: entry.id,
+        name: entry.name,
+        slug: entry.slug,
+        nameNorm: normalizeSearchText(entry.name),
+        compactName: normalizeCompactText(entry.name),
+        categories,
+        categoriesNorm: normalizeSearchText(categories.join(' ')),
+        productCount: entry.productCount,
+        initials
+      });
+    });
+
+    return result.sort(
+      (a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, 'es')
+    );
   });
 
   constructor() {
@@ -155,187 +407,211 @@ export class ProductService {
 
   private async executeLoadProductsFromDatabase(silent = false): Promise<void> {
     this.isRefreshing = true;
+    this.lastLoadError.set(null);
     if (!silent) {
       this.isLoading.set(true);
     }
+
+    const maxAttempts = this.isServer ? 3 : 2;
+    let lastErrorMessage: string | null = null;
+
     try {
-      let [prodRes, varRes, catRes, brandRes] = await Promise.all([
-        (this.supabaseService.publicFrom('products') as any).select('*').order('created_at', { ascending: false }),
-        (this.supabaseService.publicFrom('product_variants') as any).select('*'),
-        (this.supabaseService.publicFrom('categories') as any).select('*').order('name'),
-        (this.supabaseService.publicFrom('brands') as any).select('*').order('name')
-      ]);
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          let [prodRes, varRes, catRes, brandRes] = await Promise.all([
+            (this.supabaseService.publicFrom('products') as any).select('*').order('created_at', { ascending: false }),
+            (this.supabaseService.publicFrom('product_variants') as any).select('*'),
+            (this.supabaseService.publicFrom('categories') as any).select('*').order('name'),
+            (this.supabaseService.publicFrom('brands') as any).select('*').order('name')
+          ]);
 
-      // Si por alguna política RLS específica requiere el cliente autenticado, reintentar con this.supabaseService.from
-      if (prodRes.error || !prodRes.data) {
-        [prodRes, varRes, catRes, brandRes] = await Promise.all([
-          (this.supabaseService.from('products') as any).select('*').order('created_at', { ascending: false }),
-          (this.supabaseService.from('product_variants') as any).select('*'),
-          (this.supabaseService.from('categories') as any).select('*').order('name'),
-          (this.supabaseService.from('brands') as any).select('*').order('name')
-        ]);
-      }
-
-      const catData = (catRes.data || []) as any[];
-      const brandData = (brandRes.data || []) as any[];
-      const prodData = (prodRes.data || []) as DbProduct[];
-      const varData = (varRes.data || []) as any[];
-
-      // Keep full relational category and brand data
-      this.rawCategoriesSignal.set(catData.filter((c) => c.is_active !== false));
-      this.rawBrandsSignal.set(
-        brandData.filter((b) => b.is_active !== false).map((b) => ({
-          ...b,
-          category_ids: b.category_ids || (b.category_id ? [b.category_id] : [])
-        }))
-      );
-
-      // Populate DB categories and brands
-      this.categoriesSignal.set(
-        catData.filter((c) => c.is_active !== false).map((c) => c.name)
-      );
-      this.brandsSignal.set(
-        brandData.filter((b) => b.is_active !== false).map((b) => b.name)
-      );
-
-      if (!prodRes.error && Array.isArray(prodData)) {
-        const mapped: Product[] = prodData.map((dbP) => {
-          const cat = catData.find((c) => c.id === dbP.category_id);
-          const brand = brandData.find((b) => b.id === dbP.brand_id);
-          const vars = varData
-            .filter((v) => v.product_id === dbP.id)
-            .map((v) => {
-              const stockPhys = v.attributes?.['stock_physical'] !== undefined
-                ? Number(v.attributes['stock_physical'])
-                : (Number(v.stock) || 0);
-              const stockVirt = v.attributes?.['stock_virtual'] !== undefined
-                ? Number(v.attributes['stock_virtual'])
-                : 0;
-              const totalStock = stockPhys + stockVirt;
-
-              const compareAtRaw = v.attributes?.['compare_at_price'] !== undefined
-                ? (v.attributes['compare_at_price'] !== null ? Number(v.attributes['compare_at_price']) : undefined)
-                : (v.compare_at_price !== undefined && v.compare_at_price !== null ? Number(v.compare_at_price) : undefined);
-
-              const rawDiscountPct = v.attributes?.['discount_percent'] !== undefined
-                ? (v.attributes['discount_percent'] !== null ? Number(v.attributes['discount_percent']) : undefined)
-                : (v.discount_percent !== undefined && v.discount_percent !== null ? Number(v.discount_percent) : undefined);
-
-              // Discount is valid only if greater than 0% and compareAtPrice > price
-              const hasOffer = (rawDiscountPct !== undefined ? rawDiscountPct > 0 : true) &&
-                               (compareAtRaw !== undefined && compareAtRaw > Number(v.price));
-
-              const compareAt = hasOffer ? compareAtRaw : undefined;
-              const discountPct = (rawDiscountPct !== undefined && rawDiscountPct > 0)
-                ? rawDiscountPct
-                : (compareAt && compareAt > Number(v.price) ? Math.round(((compareAt - Number(v.price)) / compareAt) * 100) : undefined);
-
-              return {
-                id: v.id,
-                name: v.variant_name,
-                sku: v.sku,
-                price: Number(v.price) || 0,
-                compareAtPrice: compareAt,
-                discountPercentage: (discountPct !== undefined && discountPct > 0) ? discountPct : undefined,
-                stock: totalStock,
-                stock_physical: stockPhys,
-                stock_virtual: stockVirt,
-                attributes: v.attributes || {}
-              };
-            });
-
-          const minPrice = vars.length > 0 ? Math.min(...vars.map((v) => v.price)) : 0;
-          const minVar = vars.find((v) => v.price === minPrice);
-          const prodCompareAt = (minVar?.compareAtPrice && minVar.compareAtPrice > minPrice)
-            ? minVar.compareAtPrice
-            : undefined;
-          const prodDiscount = (minVar?.discountPercentage && minVar.discountPercentage > 0)
-            ? minVar.discountPercentage
-            : (prodCompareAt && prodCompareAt > minPrice ? Math.round(((prodCompareAt - minPrice) / prodCompareAt) * 100) : undefined);
-          const totalStock = vars.reduce((acc: number, v) => acc + v.stock, 0);
-          const totalPhys = vars.reduce((acc: number, v) => acc + (v.stock_physical || 0), 0);
-          const totalVirt = vars.reduce((acc: number, v) => acc + (v.stock_virtual || 0), 0);
-
-          const modelName = (dbP.model || 'Producto').trim();
-          return {
-            id: dbP.id,
-            name: modelName,
-            slug: modelName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || dbP.id,
-            brand: brand?.name || 'Genérico',
-            category: cat?.name || 'General',
-            subCategory: cat?.parent_id ? cat.name : undefined,
-            description: dbP.long_description || dbP.short_description || '',
-            shortDescription: dbP.short_description || '',
-            price: minPrice,
-            compareAtPrice: prodCompareAt,
-            discountPercentage: prodDiscount,
-            images: Array.isArray(dbP.images) && dbP.images.length > 0 ? dbP.images : ['https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80'],
-            stock: totalStock,
-            stock_physical: totalPhys,
-            stock_virtual: totalVirt,
-            rating: 5.0,
-            reviewCount: 0,
-            isFeatured: true,
-            isNew: true,
-            specifications: Array.isArray(dbP.specifications) ? dbP.specifications : [],
-            variants: vars,
-            tags: [cat?.name, brand?.name, dbP.model].filter(Boolean) as string[],
-            isActive: dbP.is_active !== false
-          };
-        });
-
-        // Set strictly the database products, without hardcoded mocks
-        this.productsSignal.set(mapped);
-
-        // Guardar en TransferState durante SSR para evitar segunda petición duplicada en el cliente
-        if (this.isServer) {
-          this.transferState.set(CATALOG_PRODUCTS_STATE_KEY, mapped);
-          this.transferState.set(CATALOG_CATEGORIES_STATE_KEY, this.rawCategoriesSignal());
-          this.transferState.set(CATALOG_BRANDS_STATE_KEY, this.rawBrandsSignal());
-        }
-
-        // Synchronize "Productos Nuevos" selection from DB variant attributes or localStorage
-        const dbExplicitFlags = varData.some(
-          (v) => v.attributes?.['is_new_promo'] === true || v.attributes?.['is_new_promo'] === false
-        );
-
-        if (dbExplicitFlags) {
-          const selectedEntries: Array<{ productId: string; order: number }> = [];
-          const seenProdIds = new Set<string>();
-          for (const v of varData) {
-            if (v.attributes?.['is_new_promo'] === true && v.product_id && !seenProdIds.has(v.product_id)) {
-              seenProdIds.add(v.product_id);
-              selectedEntries.push({
-                productId: v.product_id,
-                order: typeof v.attributes?.['new_promo_order'] === 'number' ? v.attributes['new_promo_order'] : 9999
-              });
-            }
+          // Si en navegador alguna política RLS específica requiere cliente autenticado, reintentar
+          if ((prodRes.error || !prodRes.data) && this.isBrowser) {
+            [prodRes, varRes, catRes, brandRes] = await Promise.all([
+              (this.supabaseService.from('products') as any).select('*').order('created_at', { ascending: false }),
+              (this.supabaseService.from('product_variants') as any).select('*'),
+              (this.supabaseService.from('categories') as any).select('*').order('name'),
+              (this.supabaseService.from('brands') as any).select('*').order('name')
+            ]);
           }
-          selectedEntries.sort((a, b) => a.order - b.order);
-          const dbIds = selectedEntries.map((e) => e.productId);
-          this.newPromoProductIds.set(dbIds);
-          this.saveNewPromoIdsToStorage(dbIds, true);
-        } else if (!this.hasCustomNewPromoInStorage()) {
-          // Default initial selection: up to 4 most recent active products so the strip is populated out of the box
-          const defaultIds = mapped
-            .filter((p) => p.isActive !== false)
-            .slice(0, 4)
-            .map((p) => p.id);
-          this.newPromoProductIds.set(defaultIds);
-          this.saveNewPromoIdsToStorage(defaultIds, false);
-        } else {
-          // Filter stored IDs to ensure they still exist in mapped products
-          const validIds = new Set(mapped.map((p) => p.id));
-          const cleaned = this.newPromoProductIds().filter((id) => validIds.has(id));
-          this.newPromoProductIds.set(cleaned);
+
+          if (prodRes.error || !Array.isArray(prodRes.data)) {
+            lastErrorMessage = prodRes.error?.message || 'Respuesta inválida de Supabase al cargar productos';
+            if (attempt < maxAttempts) {
+              await new Promise((r) => setTimeout(r, 300 * attempt));
+              continue;
+            }
+            this.lastLoadError.set(lastErrorMessage);
+            if (!silent) {
+              this.productsSignal.set([]);
+            }
+            return;
+          }
+
+          const catData = (catRes.data || []) as any[];
+          const brandData = (brandRes.data || []) as any[];
+          const prodData = (prodRes.data || []) as DbProduct[];
+          const varData = (varRes.data || []) as any[];
+
+          // Keep full relational category and brand data
+          this.rawCategoriesSignal.set(catData.filter((c) => c.is_active !== false));
+          this.rawBrandsSignal.set(
+            brandData.filter((b) => b.is_active !== false).map((b) => ({
+              ...b,
+              category_ids: b.category_ids || (b.category_id ? [b.category_id] : [])
+            }))
+          );
+
+          // Populate DB categories and brands
+          this.categoriesSignal.set(
+            catData.filter((c) => c.is_active !== false).map((c) => c.name)
+          );
+          this.brandsSignal.set(
+            brandData.filter((b) => b.is_active !== false).map((b) => b.name)
+          );
+
+          const mapped: Product[] = prodData.map((dbP) => {
+            const cat = catData.find((c) => c.id === dbP.category_id);
+            const brand = brandData.find((b) => b.id === dbP.brand_id);
+            const vars = varData
+              .filter((v) => v.product_id === dbP.id)
+              .map((v) => {
+                const stockPhys = v.attributes?.['stock_physical'] !== undefined
+                  ? Number(v.attributes['stock_physical'])
+                  : (Number(v.stock) || 0);
+                const stockVirt = v.attributes?.['stock_virtual'] !== undefined
+                  ? Number(v.attributes['stock_virtual'])
+                  : 0;
+                const totalStock = stockPhys + stockVirt;
+
+                const compareAtRaw = v.attributes?.['compare_at_price'] !== undefined
+                  ? (v.attributes['compare_at_price'] !== null ? Number(v.attributes['compare_at_price']) : undefined)
+                  : (v.compare_at_price !== undefined && v.compare_at_price !== null ? Number(v.compare_at_price) : undefined);
+
+                const rawDiscountPct = v.attributes?.['discount_percent'] !== undefined
+                  ? (v.attributes['discount_percent'] !== null ? Number(v.attributes['discount_percent']) : undefined)
+                  : (v.discount_percent !== undefined && v.discount_percent !== null ? Number(v.discount_percent) : undefined);
+
+                // Discount is valid only if greater than 0% and compareAtPrice > price
+                const hasOffer = (rawDiscountPct !== undefined ? rawDiscountPct > 0 : true) &&
+                                 (compareAtRaw !== undefined && compareAtRaw > Number(v.price));
+
+                const compareAt = hasOffer ? compareAtRaw : undefined;
+                const discountPct = (rawDiscountPct !== undefined && rawDiscountPct > 0)
+                  ? rawDiscountPct
+                  : (compareAt && compareAt > Number(v.price) ? Math.round(((compareAt - Number(v.price)) / compareAt) * 100) : undefined);
+
+                return {
+                  id: v.id,
+                  name: v.variant_name,
+                  sku: v.sku,
+                  price: Number(v.price) || 0,
+                  compareAtPrice: compareAt,
+                  discountPercentage: (discountPct !== undefined && discountPct > 0) ? discountPct : undefined,
+                  stock: totalStock,
+                  stock_physical: stockPhys,
+                  stock_virtual: stockVirt,
+                  attributes: v.attributes || {}
+                };
+              });
+
+            const minPrice = vars.length > 0 ? Math.min(...vars.map((v) => v.price)) : 0;
+            const minVar = vars.find((v) => v.price === minPrice);
+            const prodCompareAt = (minVar?.compareAtPrice && minVar.compareAtPrice > minPrice)
+              ? minVar.compareAtPrice
+              : undefined;
+            const prodDiscount = (minVar?.discountPercentage && minVar.discountPercentage > 0)
+              ? minVar.discountPercentage
+              : (prodCompareAt && prodCompareAt > minPrice ? Math.round(((prodCompareAt - minPrice) / prodCompareAt) * 100) : undefined);
+            const totalStock = vars.reduce((acc: number, v) => acc + v.stock, 0);
+            const totalPhys = vars.reduce((acc: number, v) => acc + (v.stock_physical || 0), 0);
+            const totalVirt = vars.reduce((acc: number, v) => acc + (v.stock_virtual || 0), 0);
+
+            const modelName = (dbP.model || 'Producto').trim();
+            return {
+              id: dbP.id,
+              name: modelName,
+              slug: modelName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || dbP.id,
+              brand: brand?.name || 'Genérico',
+              category: cat?.name || 'General',
+              subCategory: cat?.parent_id ? cat.name : undefined,
+              description: dbP.long_description || dbP.short_description || '',
+              shortDescription: dbP.short_description || '',
+              price: minPrice,
+              compareAtPrice: prodCompareAt,
+              discountPercentage: prodDiscount,
+              images: Array.isArray(dbP.images) && dbP.images.length > 0 ? dbP.images : ['https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80'],
+              stock: totalStock,
+              stock_physical: totalPhys,
+              stock_virtual: totalVirt,
+              rating: 5.0,
+              reviewCount: 0,
+              isFeatured: true,
+              isNew: true,
+              specifications: Array.isArray(dbP.specifications) ? dbP.specifications : [],
+              variants: vars,
+              tags: [cat?.name, brand?.name, dbP.model].filter(Boolean) as string[],
+              isActive: dbP.is_active !== false
+            };
+          });
+
+          // Set strictly the database products, without hardcoded mocks
+          this.productsSignal.set(mapped);
+          this.lastLoadError.set(null);
+
+          // Guardar en TransferState durante SSR para evitar segunda petición duplicada en el cliente
+          if (this.isServer) {
+            this.transferState.set(CATALOG_PRODUCTS_STATE_KEY, mapped);
+            this.transferState.set(CATALOG_CATEGORIES_STATE_KEY, this.rawCategoriesSignal());
+            this.transferState.set(CATALOG_BRANDS_STATE_KEY, this.rawBrandsSignal());
+          }
+
+          // Synchronize "Productos Nuevos" selection from DB variant attributes or localStorage
+          const dbExplicitFlags = varData.some(
+            (v) => v.attributes?.['is_new_promo'] === true || v.attributes?.['is_new_promo'] === false
+          );
+
+          if (dbExplicitFlags) {
+            const selectedEntries: Array<{ productId: string; order: number }> = [];
+            const seenProdIds = new Set<string>();
+            for (const v of varData) {
+              if (v.attributes?.['is_new_promo'] === true && v.product_id && !seenProdIds.has(v.product_id)) {
+                seenProdIds.add(v.product_id);
+                selectedEntries.push({
+                  productId: v.product_id,
+                  order: typeof v.attributes?.['new_promo_order'] === 'number' ? v.attributes['new_promo_order'] : 9999
+                });
+              }
+            }
+            selectedEntries.sort((a, b) => a.order - b.order);
+            const dbIds = selectedEntries.map((e) => e.productId);
+            this.newPromoProductIds.set(dbIds);
+            this.saveNewPromoIdsToStorage(dbIds, true);
+          } else if (!this.hasCustomNewPromoInStorage()) {
+            const defaultIds = mapped
+              .filter((p) => p.isActive !== false)
+              .slice(0, 4)
+              .map((p) => p.id);
+            this.newPromoProductIds.set(defaultIds);
+            this.saveNewPromoIdsToStorage(defaultIds, false);
+          } else {
+            const validIds = new Set(mapped.map((p) => p.id));
+            const cleaned = this.newPromoProductIds().filter((id) => validIds.has(id));
+            this.newPromoProductIds.set(cleaned);
+          }
+          return;
+        } catch (err: any) {
+          lastErrorMessage = err?.message || 'Error de conexión con Supabase';
+          console.error(`Error al cargar productos desde Supabase (intento ${attempt}/${maxAttempts}):`, err);
+          if (attempt < maxAttempts) {
+            await new Promise((r) => setTimeout(r, 300 * attempt));
+            continue;
+          }
+          this.lastLoadError.set(lastErrorMessage);
+          if (!silent) {
+            this.productsSignal.set([]);
+          }
         }
-      } else if (!silent) {
-        this.productsSignal.set([]);
-      }
-    } catch (err) {
-      console.error('Error al cargar productos desde Supabase:', err);
-      if (!silent) {
-        this.productsSignal.set([]);
       }
     } finally {
       this.isRefreshing = false;
@@ -643,61 +919,337 @@ export class ProductService {
       .slice(0, limit);
   }
 
+  /**
+   * Devuelve las marcas destacadas registradas en la base de datos (ordenadas por cantidad de productos).
+   */
+  getFeaturedBrands(limit = 8): SearchBrandResult[] {
+    return this.indexedBrands()
+      .slice(0, limit)
+      .map((b) => ({
+        id: b.id,
+        name: b.name,
+        slug: b.slug,
+        productCount: b.productCount,
+        categories: b.categories,
+        initials: b.initials,
+        score: b.productCount
+      }));
+  }
+
+  /**
+   * Calcula la relevancia de un producto frente a una consulta normalizada.
+   * Devuelve 0 si no coincide con todos los tokens de búsqueda.
+   */
+  private scoreIndexedProduct(
+    item: IndexedProduct,
+    queryNorm: string,
+    queryCompact: string,
+    tokens: string[]
+  ): number {
+    if (!queryNorm) return 1;
+
+    let score = 0;
+
+    // Coincidencias exactas o de frase completa
+    if (queryCompact.length >= 3 && item.skusCompact === queryCompact) {
+      score += 220;
+    } else if (queryCompact.length >= 3 && item.skusCompact.includes(queryCompact)) {
+      score += 130;
+    }
+
+    if (item.nameNorm === queryNorm) {
+      score += 200;
+    } else if (item.nameNorm.startsWith(queryNorm)) {
+      score += 140;
+    } else if (item.nameNorm.includes(queryNorm)) {
+      score += 100;
+    } else if (queryCompact.length >= 3 && item.compactName.includes(queryCompact)) {
+      score += 95;
+    }
+
+    if (item.brandNorm === queryNorm) {
+      score += 120;
+    } else if (item.brandNorm.startsWith(queryNorm)) {
+      score += 90;
+    } else if (item.brandNorm.includes(queryNorm)) {
+      score += 65;
+    }
+
+    if (item.categoryNorm.includes(queryNorm)) {
+      score += 55;
+    }
+
+    // Todos los tokens deben coincidir en algún campo relevante (o por coincidencia aproximada)
+    for (const token of tokens) {
+      const compactToken = token.replace(/[^a-z0-9]/g, '');
+      let tokenScore = 0;
+
+      if (item.nameNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, item.nameNorm.startsWith(token) ? 45 : 32);
+      }
+      if (item.brandNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, item.brandNorm === token ? 42 : 28);
+      }
+      if (
+        item.skusNorm.includes(token) ||
+        (compactToken.length >= 3 && item.skusCompact.includes(compactToken))
+      ) {
+        tokenScore = Math.max(tokenScore, 36);
+      }
+      if (item.categoryNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, 22);
+      }
+      if (item.variantNamesNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, 16);
+      }
+      if (item.tagsNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, 14);
+      }
+      if (item.specsNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, 12);
+      }
+      if (item.descNorm.includes(token)) {
+        tokenScore = Math.max(tokenScore, 8);
+      }
+
+      // Tolerancia a 1 error tipográfico para tokens de al menos 4 caracteres
+      if (tokenScore === 0 && compactToken.length >= 4) {
+        const fuzzyHit = item.allWords.some(
+          (w) => w.startsWith(compactToken) || isWithinOneEdit(compactToken, w)
+        );
+        if (fuzzyHit) {
+          tokenScore = 10;
+        }
+      }
+
+      if (tokenScore === 0) {
+        return 0;
+      }
+      score += tokenScore;
+    }
+
+    // Priorizar ligeramente productos disponibles en stock
+    if (item.product.stock > 0) {
+      score += 8;
+    }
+
+    return score;
+  }
+
+  /**
+   * Motor de búsqueda unificado para el buscador del menú principal:
+   * busca simultáneamente marcas registradas en la BD, categorías y productos con ranking de relevancia.
+   */
+  searchCatalog(
+    rawQuery: string,
+    limits: { maxBrands?: number; maxCategories?: number; maxProducts?: number } = {}
+  ): CatalogSearchResults {
+    const maxBrands = limits.maxBrands ?? 6;
+    const maxCategories = limits.maxCategories ?? 3;
+    const maxProducts = limits.maxProducts ?? 6;
+
+    const queryNorm = normalizeSearchText(rawQuery);
+    if (!queryNorm) {
+      return {
+        brands: this.getFeaturedBrands(maxBrands),
+        categories: [],
+        products: [],
+        totalProducts: 0
+      };
+    }
+
+    const queryCompact = normalizeCompactText(rawQuery);
+    const tokens = queryNorm.split(/\s+/).filter(Boolean);
+
+    // 1. Buscar marcas registradas en la BD
+    const matchedBrands: SearchBrandResult[] = [];
+    for (const b of this.indexedBrands()) {
+      let score = 0;
+
+      if (b.nameNorm === queryNorm || (queryCompact.length >= 2 && b.compactName === queryCompact)) {
+        score += 200;
+      } else if (
+        b.nameNorm.startsWith(queryNorm) ||
+        (queryCompact.length >= 2 && b.compactName.startsWith(queryCompact))
+      ) {
+        score += 140;
+      } else if (
+        b.nameNorm.includes(queryNorm) ||
+        (queryCompact.length >= 2 && b.compactName.includes(queryCompact))
+      ) {
+        score += 95;
+      }
+
+      let allTokensMatched = true;
+      for (const token of tokens) {
+        const compactToken = token.replace(/[^a-z0-9]/g, '');
+        if (
+          b.nameNorm.includes(token) ||
+          (compactToken.length >= 2 && b.compactName.includes(compactToken))
+        ) {
+          score += 35;
+        } else if (b.categoriesNorm.includes(token)) {
+          score += 14;
+        } else if (
+          compactToken.length >= 4 &&
+          b.nameNorm
+            .split(/[^a-z0-9]+/)
+            .some((w) => w.length >= 3 && isWithinOneEdit(compactToken, w))
+        ) {
+          score += 18;
+        } else {
+          allTokensMatched = false;
+          break;
+        }
+      }
+
+      if (allTokensMatched && score > 0) {
+        // Pequeño impulso si tiene productos activos registrados
+        score += Math.min(b.productCount, 20);
+        matchedBrands.push({
+          id: b.id,
+          name: b.name,
+          slug: b.slug,
+          productCount: b.productCount,
+          categories: b.categories,
+          initials: b.initials,
+          score
+        });
+      }
+    }
+
+    matchedBrands.sort(
+      (a, b) =>
+        b.score - a.score || b.productCount - a.productCount || a.name.localeCompare(b.name, 'es')
+    );
+
+    // 2. Buscar categorías registradas en la BD
+    const activeProducts = this.products();
+    const matchedCategories: SearchCategoryResult[] = [];
+    for (const catName of this.categories()) {
+      const catNorm = normalizeSearchText(catName);
+      if (!catNorm) continue;
+
+      let score = 0;
+      if (catNorm === queryNorm) score = 160;
+      else if (catNorm.startsWith(queryNorm)) score = 110;
+      else if (catNorm.includes(queryNorm)) score = 75;
+      else if (tokens.every((t) => catNorm.includes(t))) score = 50;
+
+      if (score > 0) {
+        const productCount = activeProducts.filter(
+          (p) =>
+            normalizeSearchText(p.category) === catNorm ||
+            (p.subCategory && normalizeSearchText(p.subCategory) === catNorm)
+        ).length;
+        matchedCategories.push({ name: catName, productCount, score });
+      }
+    }
+    matchedCategories.sort(
+      (a, b) =>
+        b.score - a.score || b.productCount - a.productCount || a.name.localeCompare(b.name, 'es')
+    );
+
+    // 3. Buscar productos con ranking de relevancia
+    const scoredProducts: Array<{ product: Product; score: number }> = [];
+    for (const item of this.indexedProducts()) {
+      const score = this.scoreIndexedProduct(item, queryNorm, queryCompact, tokens);
+      if (score > 0) {
+        scoredProducts.push({ product: item.product, score });
+      }
+    }
+
+    scoredProducts.sort(
+      (a, b) =>
+        b.score - a.score ||
+        (b.product.stock > 0 ? 1 : 0) - (a.product.stock > 0 ? 1 : 0) ||
+        a.product.name.localeCompare(b.product.name, 'es')
+    );
+
+    return {
+      brands: matchedBrands.slice(0, maxBrands),
+      categories: matchedCategories.slice(0, maxCategories),
+      products: scoredProducts.slice(0, maxProducts).map((s) => s.product),
+      totalProducts: scoredProducts.length
+    };
+  }
+
   filterProducts(filter: ProductFilter, searchQuery = ''): Product[] {
-    const query = searchQuery.toLowerCase().trim();
+    const queryNorm = normalizeSearchText(searchQuery);
+    const queryCompact = normalizeCompactText(searchQuery);
+    const tokens = queryNorm ? queryNorm.split(/\s+/).filter(Boolean) : [];
     const categories = this.rawCategoriesSignal();
 
     let relatedCatNames: Set<string> | null = null;
     if (filter.category) {
-      const catNormalized = filter.category.toLowerCase().trim();
+      const catNormalized = normalizeSearchText(filter.category);
       const targetCat = categories.find(
-        (c) => c.name.toLowerCase() === catNormalized || c.slug?.toLowerCase() === catNormalized || c.id === filter.category
+        (c) =>
+          normalizeSearchText(c.name) === catNormalized ||
+          normalizeSearchText(c.slug || '') === catNormalized ||
+          c.id === filter.category
       );
       if (targetCat) {
         relatedCatNames = new Set<string>();
-        relatedCatNames.add(targetCat.name.toLowerCase());
+        relatedCatNames.add(normalizeSearchText(targetCat.name));
         if (targetCat.parent_id) {
           const parent = categories.find((c) => c.id === targetCat.parent_id);
-          if (parent) relatedCatNames.add(parent.name.toLowerCase());
+          if (parent) relatedCatNames.add(normalizeSearchText(parent.name));
         } else {
           for (const c of categories) {
             if (c.parent_id === targetCat.id) {
-              relatedCatNames.add(c.name.toLowerCase());
+              relatedCatNames.add(normalizeSearchText(c.name));
             }
           }
         }
       }
     }
 
-    return this.products()
-      .filter((product) => {
-        if (filter.category) {
-          const pCat = product.category.toLowerCase();
-          const pSubCat = product.subCategory?.toLowerCase();
-          const target = filter.category.toLowerCase();
-          const matchesDirect = pCat === target || pSubCat === target;
-          const matchesHierarchy = relatedCatNames ? (relatedCatNames.has(pCat) || (!!pSubCat && relatedCatNames.has(pSubCat))) : false;
-          if (!matchesDirect && !matchesHierarchy) return false;
-        }
-        if (filter.brand && filter.brand.length > 0 && !filter.brand.includes(product.brand)) return false;
-        const priceWithTax = this.taxService.calculatePriceWithTax(product.price);
-        if (filter.minPrice !== undefined && priceWithTax < filter.minPrice) return false;
-        if (filter.maxPrice !== undefined && priceWithTax > filter.maxPrice) return false;
-        if (filter.inStock && product.stock <= 0) return false;
-        if (query) {
-          const inName = product.name.toLowerCase().includes(query);
-          const inBrand = product.brand.toLowerCase().includes(query);
-          const inCategory = product.category.toLowerCase().includes(query);
-          const inTags = product.tags?.some((t) => t.toLowerCase().includes(query));
-          if (!inName && !inBrand && !inCategory && !inTags) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (filter.sortBy === 'price-asc') return a.price - b.price;
-        if (filter.sortBy === 'price-desc') return b.price - a.price;
-        if (filter.sortBy === 'rating') return b.rating - a.rating;
-        return 0;
-      });
+    const brandFiltersNorm =
+      filter.brand && filter.brand.length > 0
+        ? new Set(filter.brand.map((b) => normalizeSearchText(b)))
+        : null;
+
+    const scoredResults: Array<{ product: Product; score: number }> = [];
+
+    for (const item of this.indexedProducts()) {
+      const product = item.product;
+
+      if (filter.category) {
+        const pCat = normalizeSearchText(product.category);
+        const pSubCat = product.subCategory ? normalizeSearchText(product.subCategory) : '';
+        const target = normalizeSearchText(filter.category);
+        const matchesDirect = pCat === target || pSubCat === target;
+        const matchesHierarchy = relatedCatNames
+          ? relatedCatNames.has(pCat) || (!!pSubCat && relatedCatNames.has(pSubCat))
+          : false;
+        if (!matchesDirect && !matchesHierarchy) continue;
+      }
+
+      if (brandFiltersNorm && !brandFiltersNorm.has(item.brandNorm)) continue;
+
+      const priceWithTax = this.taxService.calculatePriceWithTax(product.price);
+      if (filter.minPrice !== undefined && priceWithTax < filter.minPrice) continue;
+      if (filter.maxPrice !== undefined && priceWithTax > filter.maxPrice) continue;
+      if (filter.inStock && product.stock <= 0) continue;
+
+      let score = 0;
+      if (queryNorm) {
+        score = this.scoreIndexedProduct(item, queryNorm, queryCompact, tokens);
+        if (score === 0) continue;
+      }
+
+      scoredResults.push({ product, score });
+    }
+
+    scoredResults.sort((a, b) => {
+      if (filter.sortBy === 'price-asc') return a.product.price - b.product.price;
+      if (filter.sortBy === 'price-desc') return b.product.price - a.product.price;
+      if (filter.sortBy === 'rating') return b.product.rating - a.product.rating;
+      if (queryNorm && b.score !== a.score) return b.score - a.score;
+      return 0;
+    });
+
+    return scoredResults.map((entry) => entry.product);
   }
 }

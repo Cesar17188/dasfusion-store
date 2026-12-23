@@ -35,29 +35,24 @@
     <div class="relative z-10 max-w-2xl space-y-2 sm:space-y-3">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-primary">Catálogo Oficial DASFUSION</span>
-        <span
-          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition"
-          [class.bg-emerald-500/10]="!taxService.isSpecialRate()"
-          [class.text-emerald-400]="!taxService.isSpecialRate()"
-          [class.border-emerald-500/20]="!taxService.isSpecialRate()"
-          [class.bg-amber-500/10]="taxService.isSpecialRate()"
-          [class.text-amber-300]="taxService.isSpecialRate()"
-          [class.border-amber-500/30]="taxService.isSpecialRate()"
-        >
+        @if (taxService.taxPercentage() > 0) {
           <span
-            class="h-1.5 w-1.5 rounded-full"
-            [class.bg-emerald-400]="!taxService.isSpecialRate()"
-            [class.bg-amber-400]="taxService.isSpecialRate()"
-          ></span>
-          @if (taxService.taxPercentage() === 0) {
-            <span>Precios con IVA 0% (Exonerado de IVA)</span>
-          } @else {
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition"
+            [class.bg-emerald-500/10]="!taxService.isSpecialRate()"
+            [class.text-emerald-400]="!taxService.isSpecialRate()"
+            [class.border-emerald-500/20]="!taxService.isSpecialRate()"
+            [class.bg-amber-500/10]="taxService.isSpecialRate()"
+            [class.text-amber-300]="taxService.isSpecialRate()"
+            [class.border-amber-500/30]="taxService.isSpecialRate()"
+          >
+            <span
+              class="h-1.5 w-1.5 rounded-full"
+              [class.bg-emerald-400]="!taxService.isSpecialRate()"
+              [class.bg-amber-400]="taxService.isSpecialRate()"
+            ></span>
             <span>Precios con IVA ({{ taxService.taxPercentage() }}%) incluido</span>
-          }
-          @if (taxService.isSpecialRate()) {
-            • <span class="font-bold">{{ taxService.taxReason() }}</span>
-          }
-        </span>
+          </span>
+        }
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Equipamiento Pro &amp; Computación</h1>
       <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
@@ -259,13 +254,11 @@
                   <div class="text-sm sm:text-base font-extrabold text-on-surface font-mono leading-tight">
                     {{ taxService.calculatePriceWithTax(newProd.price) | currencyFormat }}
                   </div>
-                  <div
-                    class="text-[10px] truncate font-medium"
-                    [class.text-amber-300]="taxService.taxPercentage() === 0"
-                    [class.text-outline]="taxService.taxPercentage() !== 0"
-                  >
-                    {{ taxService.taxPercentage() === 0 ? 'IVA 0% (Sin IVA)' : ('IVA incl. (' + taxService.taxPercentage() + '%)') }}
-                  </div>
+                  @if (taxService.taxPercentage() > 0) {
+                    <div class="text-[10px] truncate font-medium text-outline">
+                      IVA incl. ({{ taxService.taxPercentage() }}%)
+                    </div>
+                  }
                 </div>
 
                 <button
@@ -333,12 +326,12 @@
   </div>
 
   <!-- Search, Filter Trigger & Sort Bar (Mobile First) -->
-  <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-surface-container/70 p-3 sm:p-4 rounded-2xl border border-outline-variant/40 backdrop-blur-md">
+  <div id="catalog-search-bar" class="scroll-mt-20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 bg-surface-container/70 p-3 sm:p-4 rounded-2xl border border-outline-variant/40 backdrop-blur-md">
     <!-- Search Bar -->
     <div class="relative flex-1">
       <input
         type="search"
-        placeholder="Buscar por nombre, marca, categoría o etiqueta (ej. iPhone, Sony, 4K, Shure, RGB)..."
+        placeholder="Buscar por nombre, marca, SKU, categoría o ficha técnica..."
         [ngModel]="searchQuery()"
         (ngModelChange)="onSearchQueryChange($event)"
         class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2.5 pl-10 text-xs sm:text-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"

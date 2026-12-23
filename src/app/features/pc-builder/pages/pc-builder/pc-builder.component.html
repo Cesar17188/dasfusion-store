@@ -122,9 +122,11 @@
                     <span class="text-sm sm:text-base font-bold text-on-surface font-mono">
                       {{ taxService.calculatePriceWithTax(prod.price) | currencyFormat }}
                     </span>
-                    <span class="text-[10px] text-outline">
-                      {{ taxService.taxPercentage() === 0 ? 'IVA 0% (Sin IVA)' : ('IVA ' + taxService.taxPercentage() + '% incl.') }}
-                    </span>
+                    @if (taxService.taxPercentage() > 0) {
+                      <span class="text-[10px] text-outline">
+                        IVA {{ taxService.taxPercentage() }}% incl.
+                      </span>
+                    }
                   </div>
 
                   @if (isSelected) {

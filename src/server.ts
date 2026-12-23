@@ -59,14 +59,77 @@ app.use(
   })
 );
 
+function isPublicSsrRoute(urlPath: string): boolean {
+  const clean = urlPath.split('?')[0] || '/';
+  return (
+    clean === '/catalog' ||
+    clean.startsWith('/catalog/') ||
+    clean === '/brands' ||
+    clean === '/pc-builder'
+  );
+}
+
 /**
- * Renderizar todas las demás peticiones mediante Angular SSR
+ * Renderizar todas las demás peticiones mediante Angular SSR, validando que el HTML
+ * esté completo antes de permitir caché en CDN/Vercel y devolviendo 503/404 + no-store
+ * si hubo error o contenido incompleto.
  */
-app.use((req, res, next) => {
-  angularApp
-    .handle(req)
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
-    .catch(next);
+app.use(async (req, res, next) => {
+  try {
+    const response = await angularApp.handle(req);
+    if (!response) {
+      return next();
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('text/html')) {
+      await writeResponseToNodeResponse(response, res);
+      return;
+    }
+
+    const html = await response.text();
+    const requestPath = req.originalUrl || req.url || '/';
+    const hasEmptyAppRoot = /<app-root[^>]*>\s*<\/app-root>/i.test(html);
+    const ssrStatusMatch = html.match(/<meta[^>]*name="ssr-status"[^>]*content="(\d{3})"[^>]*>/i);
+    const declaredStatus = ssrStatusMatch ? parseInt(ssrStatusMatch[1], 10) : null;
+
+    let finalStatus = response.status;
+    let cacheControl = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+
+    if (declaredStatus === 503 || (isPublicSsrRoute(requestPath) && hasEmptyAppRoot)) {
+      // Nunca cachear una respuesta vacía o cuando Supabase falló temporalmente
+      finalStatus = 503;
+      cacheControl = 'no-store, no-cache, must-revalidate, max-age=0';
+    } else if (declaredStatus === 404) {
+      finalStatus = 404;
+      cacheControl = 'no-store, no-cache, must-revalidate, max-age=0';
+    } else if (!isPublicSsrRoute(requestPath)) {
+      cacheControl = 'private, no-store, no-cache, must-revalidate';
+    }
+
+    // Copiar cabeceras de Angular respetando status y Cache-Control validados
+    response.headers.forEach((value, key) => {
+      const lower = key.toLowerCase();
+      if (lower === 'cache-control' || lower === 'content-length') return;
+      res.setHeader(key, value);
+    });
+
+    res.statusCode = finalStatus;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', cacheControl);
+    res.setHeader('X-SSR-Rendered', hasEmptyAppRoot ? '0' : '1');
+    res.end(html);
+  } catch (err) {
+    console.error('[SSR] Error inesperado renderizando ruta:', req.originalUrl || req.url, err);
+    if (!res.headersSent) {
+      res.statusCode = 503;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      res.end(
+        '<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><title>Servicio temporalmente no disponible | DASFUSION Store</title></head><body><h1>Servicio temporalmente no disponible</h1><p>Por favor intenta nuevamente en unos segundos.</p></body></html>'
+      );
+    }
+  }
 });
 
 /**

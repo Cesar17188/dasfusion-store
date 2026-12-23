@@ -59,22 +59,32 @@ export class CatalogListComponent implements OnInit, OnDestroy {
       if (params['accessDenied'] === 'admin_required') {
         this.showAdminNotice.set(true);
       }
-      if (params['q']) {
-        this.searchQuery.set(params['q']);
-      }
-      if (params['brand']) {
-        this.currentFilter.update((f) => ({
-          ...f,
-          brand: [params['brand']]
-        }));
-        this.currentPage.set(1);
-      }
-      if (params['category']) {
-        this.currentFilter.update((f) => ({
-          ...f,
-          category: params['category']
-        }));
-        this.currentPage.set(1);
+
+      const nextQuery = typeof params['q'] === 'string' ? params['q'] : '';
+      const nextBrand =
+        typeof params['brand'] === 'string' && params['brand'].trim()
+          ? [params['brand'].trim()]
+          : undefined;
+      const nextCategory =
+        typeof params['category'] === 'string' && params['category'].trim()
+          ? params['category'].trim()
+          : undefined;
+
+      this.searchQuery.set(nextQuery);
+      this.currentFilter.update((f) => ({
+        ...f,
+        brand: nextBrand,
+        category: nextCategory
+      }));
+      this.currentPage.set(1);
+
+      if (this.isBrowser && (nextQuery || nextBrand || nextCategory)) {
+        setTimeout(() => {
+          const el = document.getElementById('catalog-search-bar');
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 80);
       }
     });
 
